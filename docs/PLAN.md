@@ -15,7 +15,7 @@ One part at a time. A part is finished when its "done when" test passes.
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Done |
 | 10 | Agent Office screen | Watch the agents work live | Done |
 | 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Done, tried with a real Groq key |
-| 12 | Testing and installer | Measure the KPIs and install it as a Windows app | Next |
+| 12 | Testing and installer | Measure the KPIs and install it as a Windows app | Done; time saved, SUS and claim support still need students |
 
 **UI redesign:** done after Part 10 with the `unslop` skill. Neutral greys carry the interface;
 the green highlighter means "proven" or "an agent is at work", and the red pen "not proven" or
@@ -38,8 +38,18 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
 - **Local models first.** Development PC: i5-11400F, 16 GB RAM, RX 6600, so models of
   about 4B to 8B. Ollama sits behind a swappable layer; OpenVINO may come later.
 - **Models can live on the HDD.** Code and databases stay on the SSD.
-- **Tauri comes in Part 12**, because its build tools take several GB. Until then the
-  app runs in the browser.
+- **The Windows app** (`desktop/`) is a Tauri window around the same backend and interface. The window gives
+  its pages no rights at all: there are no Tauri commands, and only the backend's own address may be shown.
+  It is built with portable GNU compilers, because Microsoft's need about 5 GB and administrator rights.
+- **Python is included** as plain files, not packed into one program, so the document readers and the folder
+  window keep working as separate processes, and virus scanners have less reason to complain.
+- **Three things only the installed app showed:** links did not open (Tauri's helper starts a hidden PowerShell,
+  replaced by a direct call to Windows), the old interface stayed in the window's cache after an update, and
+  updates left files of the old version behind. All three are fixed.
+- **The backend ends with its window**, through a pipe on stdin, also when the window crashes.
+- **Installed app and `start.bat` keep separate data.** They use different ports and can run side by side.
+- **KPIs measured on 2026-12-30:** see `docs/KPI.md`. Time saved, SUS and a real judgement of claim support
+  need students (`docs/UJI-PENGGUNA.md`).
 - **Python 3.13, not 3.15**, because AI libraries support new versions late.
 - **`pypdf` rather than PyMuPDF**, whose AGPL licence complicates distribution.
 - **All disk access goes through `backend/app/sandbox.py`.** It refuses drives, system
@@ -55,7 +65,7 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   unrelated question gives "not found".
 - **Measured on 2026-12-30** with `backend/evals` (23 short, made-up documents): the right
   document in the top 3 for 16 of 16 searches, at most 0.42 s each; 21 of 23 files sorted
-  into the right category. Real documents still have to be measured in Part 12.
+  into the right category. For real documents see `docs/KPI.md`.
 - **File Manager Agent** only sorts files directly in the open folder, because subfolders
   are an order the user already made. It never overwrites, and undo survives a crash.
 - **Manager Agent** (`backend/app/manager.py`) picks an action, then hands over to search
@@ -117,7 +127,7 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
 - **"Penelitian Terdahulu" gets one paragraph per study**, grouped by code, because the model mixes them.
 - **Writing measured on 2026-12-30** on the made-up documents: 21 of 23 files rightly used or left
   out, Bab 2 with 14 to 24 sentences in 40 to 95 s, 2 or 3 of them flagged. Nothing unsuitable was
-  cited. The claim support rate (target 90%) still needs a person to judge real drafts (Part 12).
+  cited. The claim support rate still needs people to judge real drafts.
 - **"Mungkin belum dibahas"** is the model's guess and often wrong.
 - **Agent Office** (`office.py`): one instruction, which the Manager splits over the agents one after
   the other, with the same functions as the tabs. No LangGraph: the order is fixed code, which is
@@ -136,7 +146,7 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   both were left out. Checked on 2026-12-30.
 - **Keys** are encrypted with Windows DPAPI (`vault.py`), and the interface only gets the last 4 characters.
 - **Many small questions stay local** (one per file or sentence) when Ollama is ready. A draft of Bab 2
-  then needs about 5 cloud requests of at most 2,500 tokens each, which fits the free plans.
+  then needs 5 to 7 cloud requests of at most 2,500 tokens each, which fits the free plans.
 - **Falling back:** a limit per minute is waited for. When a key, balance or daily limit is the problem, the
   rest of the job uses the local AI, and the history says so.
 - **Search always stays local**, because an index made by one model cannot be searched by another.

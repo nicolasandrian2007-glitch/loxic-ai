@@ -23,3 +23,8 @@ dist/
 Thumbs.db
 .DS_Store
 *.log
+
+# Desktop build
+/desktop/runtime/
+/desktop/versions.txt
+/desktop/src-tauri/gen/

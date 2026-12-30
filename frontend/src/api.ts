@@ -564,7 +564,7 @@ export const AI_SERVICES = {
   groq: {
     name: "Groq",
     site: "https://console.groq.com/keys",
-    free: "Paket gratis: sekitar 100 permintaan per hari untuk tiap model. Satu draf bab memakai sekitar 5.",
+    free: "Paket gratis: sekitar 100 permintaan per hari untuk tiap model. Satu draf bab memakai 5 sampai 7.",
     privacy: "Perjanjiannya melarang Groq memakai teks Anda untuk melatih AI. Teks bisa disimpan sampai 30 hari untuk mencari gangguan atau penyalahgunaan.",
     trains: false,
   },
@@ -586,7 +586,9 @@ export const AI_SERVICES = {
 export type AiService = keyof typeof AI_SERVICES;
 export type AiOverview = {
   local: IndexStatus["ai"];
-  local_model: string;
+  local_models: string[];
+  missing: string[];
+  download: { running: boolean; model: string; done: number; total: number; error: string | null };
   keys: Partial<Record<AiService | "openalex", string>>;
   usage: {
     service: AiService;
@@ -603,6 +605,8 @@ export type CloudModel = { id: string; name: string; free: boolean; price_in: nu
 export type ProjectAi = { cloud: CloudChoice | null; keys: AiService[] };
 
 export const getAiOverview = (signal?: AbortSignal) => request<AiOverview>("GET", "/ai", undefined, signal);
+export const downloadModels = () => request<void>("POST", "/ai/download");
+export const stopDownload = () => request<void>("DELETE", "/ai/download");
 export const saveKey = (service: AiService | "openalex", key: string) =>
   request<void>("PUT", `/ai/keys/${service}`, { key });
 export const deleteKey = (service: AiService | "openalex") => request<void>("DELETE", `/ai/keys/${service}`);

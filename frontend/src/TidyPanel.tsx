@@ -94,7 +94,10 @@ export default function TidyPanel({ projectId, folder, path, onMoved }: Props) {
       </div>
       {status.ai === "no_model" && (
         <p className="mt-2 text-sm text-bad">
-          Model AI untuk merapikan belum ada. Jalankan di terminal: <code>ollama pull {status.model}</code>
+          Model AI untuk merapikan belum ada.{" "}
+          <a className="link" href="#/ai">
+            Unduh di halaman Model AI
+          </a>
         </p>
       )}
       {(error ?? status.error) && <Problem>{error ?? status.error}</Problem>}

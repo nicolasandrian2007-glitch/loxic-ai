@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from . import ai, catalogs, cloud, vault
+from . import ai, catalogs, cloud, downloads, vault
 from .db import connect
 from .errors import AppError
 from .projects import load_project
@@ -31,9 +31,20 @@ class Usage(BaseModel):
     cost: float | None
 
 
+class Download(BaseModel):
+    running: bool
+    model: str
+    done: int
+    total: int
+    error: str | None
+
+
 class Overview(BaseModel):
+    # Both models: one searches, the other answers.
     local: ai.Status
-    local_model: str
+    local_models: list[str]
+    missing: list[str]
+    download: Download
     # The last characters of each saved key.
     keys: dict[str, str]
     usage: list[Usage]
@@ -63,9 +74,26 @@ class ProjectAi(BaseModel):
 
 @router.get("/ai")
 def overview() -> Overview:
+    missing = downloads.missing()
+    now = downloads.show()
     return Overview(
-        local=ai.status(ai.CHAT_MODEL), local_model=ai.CHAT_MODEL, keys=vault.endings(), usage=cloud.usage()
+        local="no_ollama" if missing is None else "no_model" if missing else "ready",
+        local_models=list(downloads.MODELS),
+        missing=missing or [],
+        download=Download(**{name: getattr(now, name) for name in Download.model_fields}),
+        keys=vault.endings(),
+        usage=cloud.usage(),
     )
+
+
+@router.post("/ai/download", status_code=202)
+def download_models() -> None:
+    downloads.start()
+
+
+@router.delete("/ai/download", status_code=202)
+def stop_download() -> None:
+    downloads.stop()
 
 
 @router.put("/ai/keys/{service}", status_code=204)

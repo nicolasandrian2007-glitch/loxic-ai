@@ -18,7 +18,7 @@ export default function App() {
     <Shell connection={connection} page={aiPage ? "ai" : "projects"}>
       {connection.state === "offline" && (
         <p role="alert" className="text-bad">
-          Backend tidak merespons. Tutup aplikasi, lalu jalankan kembali start.bat.
+          Backend tidak merespons. Tutup LOXIC.AI, lalu buka lagi.
         </p>
       )}
       {connection.state === "online" && (aiPage ? <AiPage /> : <ProjectList />)}

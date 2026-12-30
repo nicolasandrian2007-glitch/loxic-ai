@@ -1,0 +1,8 @@
+{
+  "name": "loxic-ai-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

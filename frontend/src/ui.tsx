@@ -33,10 +33,18 @@ export function AiNotice({ ai, model }: { ai: IndexStatus["ai"]; model: string }
   return (
     <p className="mt-3 text-sm text-bad">
       {ai === "no_ollama" ? (
-        "Ollama belum berjalan. Buka Ollama dari menu Start."
+        <>
+          Ollama belum berjalan. Buka Ollama dari menu Start, atau{" "}
+          <a className="link" href="#/ai">
+            lihat cara memasangnya
+          </a>
+        </>
       ) : (
         <>
-          Model AI belum ada. Jalankan di terminal: <code>ollama pull {model}</code>
+          Model AI {model} belum ada.{" "}
+          <a className="link" href="#/ai">
+            Unduh di halaman Model AI
+          </a>
         </>
       )}
     </p>

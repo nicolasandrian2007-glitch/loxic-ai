@@ -164,7 +164,11 @@ def read_details(project_id: int, folder_id: int, path: str, papers: list[dict])
     answer = ai.ask_json(DETAILS_INSTRUCTIONS, asked, answer_format, max_tokens=700, small=True)
     inside = claims.plain_words(f"{text} {name.rsplit('.', 1)[0].replace('_', ' ')}")
     title = " ".join(answer.get("title", "").split())
-    authors = [" ".join(author.split()) for author in answer.get("authors", [])]
+    authors = [name for author in answer.get("authors", []) if (name := " ".join(author.split())) and _is_name(name)]
+    # Journals print the number of a university right behind a name: "Siti Aminah1*, Budi2".
+    names = claims.plain_words(re.sub(r"(?<=[^\W\d_])\d+", " ", text))
+    if not all(claims.plain_words(_without_number(author)) in names for author in authors):
+        authors = []  # A list with somebody left out would be a wrong citation. The user fills it in.
     year = answer.get("year")
     kind = answer.get("kind", "notes")
     if re.match(r"(draf|draft|revisi)\b", name, re.I):
@@ -172,11 +176,15 @@ def read_details(project_id: int, folder_id: int, path: str, papers: list[dict])
     return {
         "kind": kind,
         "title": title if title and claims.plain_words(title) in inside else "",
-        "authors": [author for author in authors if author and _is_name(author) and claims.plain_words(author) in inside],
+        "authors": [_without_number(author) for author in authors],
         "year": year if isinstance(year, int) and 1000 < year < 2200 and f" {year} " in inside else None,
         "by": "ai",
         "use": kind == "published",
     }
+
+
+def _without_number(author: str) -> str:
+    return re.sub(r"[\d*,\s]+$", "", author)
 
 
 def _is_name(text: str) -> bool:

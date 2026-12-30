@@ -444,3 +444,23 @@ def test_citation_styles():
     assert "Santoso, B., Dewi, S., & Kementerian Kesehatan. (2021b). Sensor pH. Jurnal Air, 3(2), 1-9. https://doi.org/10.1234/a" in apa
     assert ieee[0] == "[1] B. Santoso, S. Dewi dan Kementerian Kesehatan, “Sensor pH,” Jurnal Air, vol. 3, no. 2, hlm. 1-9, 2021. doi: 10.1234/a"
     assert "lengkapi: penulis, tahun, judul" in ieee[2]
+
+
+JOURNAL = "Sensor Air Murah\nSiti Musa’adah1*, Budi Santoso2, Wandani3\n1,2,3Universitas Contoh, Indonesia\nVol. 12 No. 1 2024"
+
+
+@pytest.mark.parametrize(
+    ("read", "kept"),
+    [
+        (["Siti Musa’adah", "Budi Santoso", "Wandani"], ["Siti Musa’adah", "Budi Santoso", "Wandani"]),
+        (["Siti Musa’adah1*", "Budi Santoso2"], ["Siti Musa’adah", "Budi Santoso"]),
+        # Leaving out only the name that is not there would give a wrong citation.
+        (["Siti Musa’adah", "Rudi Karangan"], []),
+        (["Siti Musa’adah", "Abstrak"], ["Siti Musa’adah"]),
+    ],
+)
+def test_names_with_the_number_of_a_university(monkeypatch, model, read, kept):
+    monkeypatch.setattr(writing_agent.index, "passages_of", lambda *_: [{"text": JOURNAL}])
+    model.details = {"kind": "published", "title": "Sensor Air Murah", "authors": read, "year": 2024}
+    details = writing_agent.read_details(1, 1, "air.pdf", [])
+    assert (details["authors"], details["year"], details["title"]) == (kept, 2024, "Sensor Air Murah")

@@ -1,0 +1,55 @@
+{
+  "about": "Ten open-access articles, found through DOAJ on 2026-12-30. Save the PDFs under these names to repeat the measurement. Questions were written after reading parts of the articles.",
+  "sources": {
+    "01.pdf": "Latip dkk. (2024), Paedagoria: media berbasis game edukasi, systematic literature review",
+    "02.pdf": "Syamsudin dkk. (2021), doi 10.30762/factor-m.v4i1.3355",
+    "03.pdf": "Putra dkk. (2023), SINTECH: CNN pengenalan aksara Bali",
+    "04.pdf": "Robiah dkk. (2024), Jurnal Pendidikan dan Kewirausahaan: data beasiswa JFLS",
+    "05.pdf": "Hidayati dkk. (2025), Journal of Islamic Education Research: Quizizz di madrasah",
+    "06.pdf": "Amalia dkk. (2026), Techno.Com: kuis adaptif OOPedia",
+    "07.pdf": "Darmanto dkk. (2023), Jurnal Pendidikan dan Kewirausahaan: game sorting",
+    "08.pdf": "Fadilla dan Nurfadhilah (2022), Inovasi Kurikulum: gamification pembelajaran jarak jauh",
+    "09.pdf": "Hakim dkk. (2022), doi 10.21831/jitp.v9i1.45012",
+    "10.pdf": "Ayiz dkk. (2026), Community Empowerment Journal: gamified learning di pesantren"
+  },
+  "project": {"name": "Pengaruh gim edukasi terhadap motivasi dan hasil belajar siswa", "doc_type": "skripsi"},
+  "chapter": "Tinjauan Pustaka",
+  "categories": {
+    "01.pdf": ["penelitian"], "02.pdf": ["penelitian"], "03.pdf": ["penelitian"], "04.pdf": ["penelitian"], "05.pdf": ["penelitian"],
+    "06.pdf": ["penelitian"], "07.pdf": ["penelitian"], "08.pdf": ["penelitian"], "09.pdf": ["penelitian"], "10.pdf": ["penelitian"]
+  },
+  "searches": [
+    {"question": "perangkat apa yang dipakai untuk media gim di kelas, web atau android", "expected": "01.pdf"},
+    {"question": "dampak gim terhadap keterampilan berpikir dan keterlibatan peserta didik", "expected": "01.pdf"},
+    {"question": "gim untuk belajar kubus, balok, limas dan bola", "expected": "02.pdf"},
+    {"question": "persentase kelayakan dengan skala likert", "expected": "02.pdf"},
+    {"question": "mengenali tulisan tangan dengan jaringan saraf", "expected": "03.pdf"},
+    {"question": "pelestarian huruf tradisional di sekolah", "expected": "03.pdf"},
+    {"question": "bantuan biaya kuliah dari pemerintah provinsi", "expected": "04.pdf"},
+    {"question": "perencanaan sampai evaluasi program beasiswa", "expected": "04.pdf"},
+    {"question": "umpan balik langsung setelah kuis di madrasah", "expected": "05.pdf"},
+    {"question": "kendala akses internet saat asesmen formatif", "expected": "05.pdf"},
+    {"question": "soal yang menyesuaikan kemampuan mahasiswa pemrograman", "expected": "06.pdf"},
+    {"question": "hasil System Usability Scale", "expected": "06.pdf"},
+    {"question": "strategi menukar angka dengan langkah paling sedikit", "expected": "07.pdf"},
+    {"question": "kreativitas anak kelas satu sekolah dasar", "expected": "07.pdf"},
+    {"question": "belajar dari rumah selama COVID-19 terasa membosankan", "expected": "08.pdf"},
+    {"question": "alat berat dan pekerjaan konstruksi", "expected": "09.pdf"},
+    {"question": "uji validitas butir kuesioner dengan korelasi Pearson", "expected": "09.pdf"},
+    {"question": "belajar bahasa Inggris di pesantren", "expected": "10.pdf"},
+    {"question": "perbedaan rata-rata pra-tes dan pasca-tes motivasi santri", "expected": "10.pdf"}
+  ],
+  "chat": [
+    {"ask": "Berapa siswa yang menguji game bangun ruang dengan Construct 2?", "says": "20|dua puluh"},
+    {"ask": "Berapa nilai rata-rata tes sebelum dan sesudah memakai Quizizz?", "says": "70.*82"},
+    {"ask": "Berapa responden pada penelitian kuis adaptif OOPedia?", "says": "40|empat puluh"},
+    {"ask": "Metode apa yang dipakai untuk mengenali aksara Bali?", "says": "(?i)CNN|convolutional"},
+    {"ask": "Berapa ukuran batch yang dipakai pada pelatihan model aksara Bali?", "says": "32"},
+    {"ask": "Berapa kenaikan rata-rata motivasi santri dari pra-tes ke pasca-tes?", "says": "20,70?"},
+    {"ask": "Model pengembangan apa yang dipakai untuk kuis adaptif OOPedia 2.0?", "says": "ADDIE"},
+    {"ask": "Artikel dari tahun berapa sampai berapa yang ditinjau dalam penelitian gamification untuk pembelajaran jarak jauh?", "says": "2015.*2021"},
+    {"ask": "Platform gamifikasi apa yang dipakai di pesantren Daarul Huda?", "says": "(?i)Wayground|Kahoot"},
+    {"ask": "Berapa tarif pajak penghasilan di Indonesia?", "says": null},
+    {"ask": "Berapa biaya pengembangan aplikasi gamifikasi peralatan konstruksi?", "says": null}
+  ]
+}

@@ -23,6 +23,7 @@ KEEP_LOADED = "10m"
 # change makes Ollama load the model again.
 CONTEXT = 12288
 
+NOT_RUNNING = "Ollama belum berjalan. Buka Ollama dari menu Start, lalu coba lagi."
 Status = Literal["ready", "no_ollama", "no_model"]
 
 
@@ -72,21 +73,30 @@ def _client(timeout: float) -> httpx.Client:
     return httpx.Client(base_url=OLLAMA, timeout=timeout, trust_env=False)
 
 
-def status(model: str = SEARCH_MODEL) -> Status:
+def installed() -> set[str] | None:
+    """The models Ollama has. None if Ollama does not run."""
     try:
         with _client(3) as client:
-            answer = client.get("/api/tags").raise_for_status().json()
-    except (httpx.HTTPError, ValueError):
+            # Windows takes two seconds to say that nothing is there, on this computer far too long.
+            answer = client.get("/api/tags", timeout=httpx.Timeout(3, connect=0.5)).raise_for_status().json()
+            return {found["name"] for found in answer["models"]}
+    except (httpx.HTTPError, ValueError, KeyError):
+        return None
+
+
+def status(model: str = SEARCH_MODEL) -> Status:
+    models = installed()
+    if models is None:
         return "no_ollama"
-    return "ready" if any(found["name"] == model for found in answer["models"]) else "no_model"
+    return "ready" if model in models else "no_model"
 
 
 def require_ready(model: str = SEARCH_MODEL) -> None:
     match status(model):
         case "no_ollama":
-            raise AppError(503, "Ollama belum berjalan. Buka Ollama dari menu Start, lalu coba lagi.")
+            raise AppError(503, NOT_RUNNING)
         case "no_model":
-            raise AppError(503, f"Model AI belum ada. Jalankan di terminal: ollama pull {model}")
+            raise AppError(503, f"Model AI {model} belum ada. Unduh lewat halaman Model AI.")
 
 
 def chat_is_loaded() -> bool:

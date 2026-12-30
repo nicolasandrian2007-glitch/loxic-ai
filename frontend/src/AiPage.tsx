@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AI_SERVICES, deleteKey, errorMessage, getAiOverview, saveKey, type AiOverview, type AiService } from "./api";
-import { AiNotice, button, field, PageHead, Problem, quietButton } from "./ui";
+import LocalAi from "./LocalAi";
+import { button, field, PageHead, Problem, quietButton } from "./ui";
 
 const count = new Intl.NumberFormat("id-ID");
 const money = new Intl.NumberFormat("id-ID", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
@@ -32,16 +33,7 @@ export default function AiPage() {
       </PageHead>
 
       <h2>Di komputer ini</h2>
-      <div className="card mt-3 px-4 py-3 text-sm">
-        <p>
-          {overview.local_model} <span className="text-muted">lewat Ollama, gratis dan tanpa internet</span>
-        </p>
-        {overview.local === "ready" ? (
-          <p className="mt-1 text-ok">Siap dipakai</p>
-        ) : (
-          <AiNotice ai={overview.local} model={overview.local_model} />
-        )}
-      </div>
+      <LocalAi overview={overview} onChanged={refresh} />
 
       <h2 className="mt-10">AI online</h2>
       <p className="mt-1 max-w-[70ch] text-sm text-muted">

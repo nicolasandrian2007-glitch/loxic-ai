@@ -19,7 +19,7 @@ from .templates import router as template_router
 from .tidy import router as tidy_router
 from .writing import router as writing_router
 
-VERSION = "0.11.0"
+VERSION = "1.0.0"
 
 app = FastAPI(title="LOXIC.AI", version=VERSION)
 app.include_router(projects_router)

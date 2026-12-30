@@ -133,7 +133,7 @@ def test_unreadable_files_are_reported_and_skipped(client, project, research):
     assert "pindaian" in notes["scan.pdf"] and "tidak bisa dibaca" in notes["rusak.pdf"]
 
 
-@pytest.mark.parametrize(("status", "message"), [("no_ollama", "Ollama"), ("no_model", "ollama pull")])
+@pytest.mark.parametrize(("status", "message"), [("no_ollama", "Ollama"), ("no_model", "halaman Model AI")])
 def test_missing_ai_is_explained(client, project, monkeypatch, status, message):
     monkeypatch.setattr(ai, "status", lambda *_: status)
     for answer in (
