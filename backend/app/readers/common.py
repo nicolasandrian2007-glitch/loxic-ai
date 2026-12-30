@@ -5,6 +5,8 @@ from pathlib import Path
 from ..errors import AppError
 
 MAX_UNPACKED_BYTES = 500 * 1024**2
+# Guidance in the documents that word_export.py makes. It is not the student's own text.
+GUIDE_STYLE = "Panduan LOXIC"
 OLD_OFFICE_OR_ENCRYPTED = b"\xd0\xcf\x11\xe0"
 
 # Control characters and lone surrogates cannot be shown, and the latter break JSON.

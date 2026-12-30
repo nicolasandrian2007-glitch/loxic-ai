@@ -16,7 +16,7 @@ together:
 
 ```powershell
 ollama pull qwen3-embedding:0.6b   # search
-ollama pull qwen3.5:4b             # tidying files and answering questions
+ollama pull qwen3.5:4b             # tidying files, answering questions, reading guidelines
 ```
 
 To keep models on another drive, set the user environment variable `OLLAMA_MODELS` to a

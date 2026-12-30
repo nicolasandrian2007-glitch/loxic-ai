@@ -69,6 +69,8 @@
     {"ask": "Dokumen apa saja yang ada di proyek ini?", "says": "23 dokumen"},
     {"ask": "Tolong rapikan file saya", "says": "File Manager Agent"},
     {"ask": "Susun draf Bab 2 Tinjauan Pustaka skripsi saya", "says": "belum tersedia"},
+    {"ask": "Buatkan template skripsi dalam format Word", "says": "Template Agent"},
+    {"ask": "Apakah susunan bab di draf saya sudah lengkap?", "says": "Template Agent"},
     {"ask": "Carikan jurnal terbaru tentang IoT di internet", "says": "belum tersedia"},
     {"ask": "Halo, kamu bisa apa?", "says": "Saya bisa menjawab"}
   ],
@@ -99,5 +101,56 @@
     {"claim": "Node 4 dipindahkan karena arusnya deras.", "source": "log lapangan.docx", "supported": true},
     {"claim": "Penelitian ini hanya mengukur pH, suhu, dan kekeruhan.", "source": "final_revisi2.docx", "supported": true},
     {"claim": "Selisih rata-ratanya 0,12.", "source": "bab4 (draft).docx", "supported": true}
+  ],
+  "drafts": [
+    {"template": "skripsi", "headings": [
+      ["Pendahuluan", 1, "Pendahuluan"],
+      ["Alasan Pemilihan Topik", 2, "Latar Belakang"],
+      ["Pertanyaan yang Akan Dijawab", 2, "Rumusan Masalah"],
+      ["Sasaran yang Ingin Dicapai", 2, "Tujuan Penelitian"],
+      ["Kegunaan Hasil Penelitian", 2, "Manfaat Penelitian"],
+      ["Profil Desa Sukamaju", 2, null],
+      ["Tinjauan Pustaka", 1, "Tinjauan Pustaka"],
+      ["Riset Serupa yang Pernah Dilakukan", 2, "Penelitian Terdahulu"],
+      ["Konsep-Konsep Dasar", 2, "Landasan Teori"],
+      ["Cara Penelitian", 1, "Metode Penelitian"],
+      ["Responden", 2, "Populasi dan Sampel"],
+      ["Cara Mengambil Data", 2, "Teknik Pengumpulan Data"],
+      ["Cara Mengolah Data", 2, "Teknik Analisis Data"],
+      ["Temuan dan Diskusi", 1, "Hasil dan Pembahasan"],
+      ["Penutup", 1, "Penutup"],
+      ["Usulan untuk Peneliti Berikutnya", 2, "Saran"]
+    ]},
+    {"template": "laporan_proyek", "headings": [
+      ["Pendahuluan", 1, "Pendahuluan"],
+      ["Mengapa Alat Ini Dibuat", 2, "Latar Belakang"],
+      ["Sejarah Internet of Things", 2, null],
+      ["Studi Literatur", 1, "Tinjauan Pustaka"],
+      ["Metode", 1, "Metode dan Perancangan"],
+      ["Komponen yang Digunakan", 2, "Alat dan Bahan"],
+      ["Langkah Pengerjaan", 2, "Tahapan Proyek"],
+      ["Arsitektur Sistem", 2, "Rancangan Sistem"],
+      ["Hasil dan Pembahasan", 1, "Hasil dan Pembahasan"],
+      ["Tampilan Aplikasi Jadi", 2, "Hasil Implementasi"],
+      ["Uji Coba Alat", 2, "Hasil Pengujian"],
+      ["Biografi Penulis", 1, null]
+    ]},
+    {"template": "laporan_praktikum", "headings": [
+      ["Maksud Percobaan", 1, "Tujuan Praktikum"],
+      ["Konsep Hukum Ohm", 1, "Dasar Teori"],
+      ["Peralatan Laboratorium", 1, "Alat dan Bahan"],
+      ["Urutan Pengerjaan", 1, "Prosedur Kerja"],
+      ["Tabel Pengukuran", 1, "Hasil Pengamatan"],
+      ["Diskusi Hasil", 1, "Pembahasan"],
+      ["Jawaban Pertanyaan Modul", 1, null]
+    ]},
+    {"template": "skripsi", "headings": [
+      ["Pendahuluan", 1, "Pendahuluan"],
+      ["Struktur Organisasi Perusahaan", 2, null],
+      ["Sensor pH", 1, null],
+      ["Mikrokontroler ESP32", 2, null],
+      ["Metode Penelitian", 1, "Metode Penelitian"],
+      ["Jadwal Bimbingan", 2, null]
+    ]}
   ]
 }

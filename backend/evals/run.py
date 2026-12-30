@@ -5,6 +5,7 @@
     .venv/Scripts/python -m evals.run sorting    only sorting files
     .venv/Scripts/python -m evals.run chat       only questions and answers
     .venv/Scripts/python -m evals.run review     only the check that catches wrong claims
+    .venv/Scripts/python -m evals.run structure  only recognising renamed chapters in a draft
 
 Uses its own temporary database. The documents are short and made up, so the numbers
 show whether a model or prompt change helps, not how real theses will do.
@@ -20,8 +21,8 @@ from pathlib import Path
 
 
 def main() -> None:
-    parts = sys.argv[1:] or ["search", "sorting", "chat", "review"]
-    if not set(parts) <= {"search", "sorting", "chat", "review"}:
+    parts = sys.argv[1:] or ["search", "sorting", "chat", "review", "structure"]
+    if not set(parts) <= {"search", "sorting", "chat", "review", "structure"}:
         sys.exit(__doc__)
     sys.stdout.reconfigure(encoding="utf-8")
     data = json.loads((Path(__file__).parent / "samples.json").read_text(encoding="utf-8"))
@@ -37,6 +38,8 @@ def main() -> None:
             measure_chat(data, project)
         if "review" in parts:
             measure_review(data)
+        if "structure" in parts:
+            measure_structure(data)
 
 
 def prepare(data: dict, folder: Path) -> int:
@@ -158,6 +161,32 @@ def measure_review(data: dict) -> None:
         kept += ok and case["supported"]
         print(f"  {'ok  ' if ok else 'MISS'} {'right' if case['supported'] else 'wrong'} claim: {case['claim']}")
     print(f"review: {caught}/{wrong} wrong claims caught, {kept}/{len(data['review']) - wrong} right claims kept")
+
+
+def measure_structure(data: dict) -> None:
+    from app import ai, template_agent
+    from app.outline import Heading
+
+    ai.require_ready(ai.CHAT_MODEL)
+    right, total, false_matches, missed = 0, 0, 0, 0
+    began = time.perf_counter()
+    for draft in data["drafts"]:
+        headings = [Heading(title, level, n, words=50) for n, (title, level, _) in enumerate(draft["headings"])]
+        result = template_agent.compare(template_agent.library()[draft["template"]]["sections"], headings)
+        got: dict[int, list[str]] = {}
+        for item in result["items"]:
+            if item["found"]:
+                got.setdefault(item["found"]["start"], []).append(item["title"])
+        for n, (title, _, wanted) in enumerate(draft["headings"]):
+            total += 1
+            if (wanted in got.get(n, [])) if wanted else n not in got:
+                right += 1
+                continue
+            false_matches += n in got
+            missed += n not in got
+            print(f"  {title}: wanted {wanted}, got {got.get(n)}")
+    seconds = (time.perf_counter() - began) / len(data["drafts"])
+    print(f"structure: {right}/{total} headings right, {false_matches} wrongly matched, {missed} missed, {seconds:.1f} s per draft")
 
 
 if __name__ == "__main__":

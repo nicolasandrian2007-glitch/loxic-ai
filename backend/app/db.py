@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -70,6 +70,22 @@ CREATE TABLE IF NOT EXISTS chat_sources (
     path TEXT NOT NULL,
     place TEXT NOT NULL,
     PRIMARY KEY (message_id, number)
+);
+-- slot is 'current', or 'imported' while a template read from a document awaits approval.
+CREATE TABLE IF NOT EXISTS templates (
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    slot TEXT NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (project_id, slot)
+);
+-- The last check of a draft against the template, and the state the draft was in.
+CREATE TABLE IF NOT EXISTS structure_checks (
+    project_id INTEGER PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_ns INTEGER NOT NULL,
+    result TEXT NOT NULL
 );
 """
 

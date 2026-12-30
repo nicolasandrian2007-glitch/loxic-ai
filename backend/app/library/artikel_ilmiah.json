@@ -1,0 +1,180 @@
+{
+ "name": "Artikel ilmiah",
+ "numbering": "angka",
+ "cover": false,
+ "summary": "Pendahuluan, metode, hasil, dan pembahasan (IMRAD).",
+ "basis": "Susunan IMRAD yang umum di jurnal. Setiap jurnal punya template sendiri, jadi pakai template jurnal tujuan sebelum mengirim. Format awal: margin 2,5 cm, Times New Roman 12, spasi 1.",
+ "format": {
+  "font": "Times New Roman",
+  "size": 12,
+  "spacing": 1,
+  "top": 2.5,
+  "left": 2.5,
+  "right": 2.5,
+  "bottom": 2.5
+ },
+ "sections": [
+  {
+   "title": "Abstrak",
+   "level": 1,
+   "required": true,
+   "numbered": false,
+   "open": false,
+   "purpose": "Memberi gambaran utuh isi dokumen, sehingga pembaca tahu apakah perlu membaca lengkap.",
+   "contents": [
+    "Masalah dan tujuan",
+    "Metode secara singkat",
+    "Hasil utama",
+    "Kesimpulan",
+    "3 sampai 5 kata kunci"
+   ],
+   "example": "Penelitian ini bertujuan [tujuan]. Metode yang digunakan adalah [metode]. Hasilnya menunjukkan [hasil utama]. Kata kunci: [kata 1], [kata 2], [kata 3].",
+   "aliases": [
+    "Intisari",
+    "Ringkasan"
+   ]
+  },
+  {
+   "title": "Abstract",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Abstrak dalam bahasa Inggris, dengan isi yang sama seperti versi Indonesianya.",
+   "contents": [
+    "Terjemahan abstrak",
+    "Keywords"
+   ],
+   "example": "",
+   "aliases": []
+  },
+  {
+   "title": "Pendahuluan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan masalah, kesenjangan penelitian, dan tujuan.",
+   "contents": [
+    "Latar belakang singkat",
+    "Ringkasan penelitian terdahulu dan kesenjangannya",
+    "Tujuan di paragraf terakhir"
+   ],
+   "example": "Penelitian ini bertujuan [tujuan] karena [kesenjangan].",
+   "aliases": [
+    "Introduction"
+   ]
+  },
+  {
+   "title": "Tinjauan Pustaka",
+   "level": 1,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Membahas teori dan penelitian terkait, bila jurnal memisahkannya dari pendahuluan.",
+   "contents": [
+    "Teori dan penelitian terbaru yang terkait"
+   ],
+   "example": "",
+   "aliases": [
+    "Kajian Pustaka",
+    "Literature Review",
+    "Kajian Teori"
+   ]
+  },
+  {
+   "title": "Metode",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan cara penelitian, cukup rinci untuk diulang.",
+   "contents": [
+    "Desain, data, dan sampel",
+    "Alat dan prosedur",
+    "Teknik analisis"
+   ],
+   "example": "",
+   "aliases": [
+    "Metode Penelitian",
+    "Metodologi",
+    "Metodologi Penelitian",
+    "Methods",
+    "Method",
+    "Bahan dan Metode"
+   ]
+  },
+  {
+   "title": "Hasil dan Pembahasan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": true,
+   "purpose": "Menyajikan temuan dan menjelaskan artinya.",
+   "contents": [
+    "Temuan utama dengan tabel atau gambar",
+    "Perbandingan dengan penelitian lain",
+    "Keterbatasan"
+   ],
+   "example": "",
+   "aliases": [
+    "Results and Discussion",
+    "Hasil Penelitian dan Pembahasan"
+   ]
+  },
+  {
+   "title": "Kesimpulan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjawab tujuan penelitian.",
+   "contents": [
+    "Jawaban atas tujuan",
+    "Saran penelitian lanjutan"
+   ],
+   "example": "",
+   "aliases": [
+    "Simpulan",
+    "Penutup",
+    "Conclusion",
+    "Conclusions",
+    "Kesimpulan dan Saran"
+   ]
+  },
+  {
+   "title": "Ucapan Terima Kasih",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menyebutkan pemberi dana atau bantuan.",
+   "contents": [],
+   "example": "",
+   "aliases": [
+    "Acknowledgment",
+    "Acknowledgements"
+   ]
+  },
+  {
+   "title": "Daftar Pustaka",
+   "level": 1,
+   "required": true,
+   "numbered": false,
+   "open": false,
+   "purpose": "Mencatat semua sumber yang dikutip, supaya pembaca bisa menelusurinya.",
+   "contents": [
+    "Hanya sumber yang benar-benar dikutip di dalam teks",
+    "Satu gaya sitasi yang konsisten, sesuai permintaan kampus"
+   ],
+   "example": "[Nama belakang], [Inisial]. ([Tahun]). [Judul]. [Penerbit atau nama jurnal].",
+   "aliases": [
+    "Daftar Referensi",
+    "Referensi",
+    "Daftar Rujukan",
+    "Daftar Acuan",
+    "References"
+   ]
+  }
+ ]
+}

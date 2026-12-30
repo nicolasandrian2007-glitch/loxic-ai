@@ -1,0 +1,422 @@
+{
+ "name": "Proposal penelitian",
+ "numbering": "bab",
+ "cover": true,
+ "summary": "Tiga bab rencana penelitian, ditambah jadwal.",
+ "basis": "Susunan umum tiga bab pertama skripsi ditambah jadwal dan biaya, dibandingkan dengan sistematika proposal UI dan Universitas Andalas. Format awal: margin kiri dan atas 4 cm, kanan dan bawah 3 cm, Times New Roman 12, spasi 1,5.",
+ "sections": [
+  {
+   "title": "Daftar Isi",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menunjukkan letak setiap bagian. Diisi otomatis oleh Word dari judul-judul bab.",
+   "contents": [],
+   "example": "",
+   "aliases": []
+  },
+  {
+   "title": "Pendahuluan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Mengenalkan masalah, tujuan, dan cakupan dokumen.",
+   "contents": [],
+   "example": "",
+   "aliases": []
+  },
+  {
+   "title": "Latar Belakang",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan mengapa topik ini perlu dibahas, dari keadaan umum mengerucut ke masalah khusus.",
+   "contents": [
+    "Keadaan umum yang didukung data atau sumber",
+    "Masalah atau kesenjangan yang belum terjawab",
+    "Alasan memilih topik, objek, atau lokasi"
+   ],
+   "example": "[Topik] berperan penting dalam [bidang] (sumber). Namun, di [lokasi atau objek] masih terjadi [masalah]. Penelitian sebelumnya belum membahas [kesenjangan].",
+   "aliases": [
+    "Latar Belakang Masalah",
+    "Latar Belakang Penelitian"
+   ]
+  },
+  {
+   "title": "Rumusan Masalah",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Merumuskan masalah menjadi pertanyaan yang bisa dijawab.",
+   "contents": [
+    "Pertanyaan yang spesifik",
+    "Setiap pertanyaan terjawab di bagian hasil"
+   ],
+   "example": "Bagaimana pengaruh [variabel X] terhadap [variabel Y] pada [objek]?",
+   "aliases": [
+    "Perumusan Masalah",
+    "Identifikasi Masalah",
+    "Pertanyaan Penelitian"
+   ]
+  },
+  {
+   "title": "Batasan Masalah",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Membatasi cakupan, supaya penelitian tetap terarah.",
+   "contents": [
+    "Objek, lokasi, atau waktu yang dicakup",
+    "Hal yang sengaja tidak dibahas"
+   ],
+   "example": "Penelitian ini hanya mencakup [cakupan] dan tidak membahas [hal lain].",
+   "aliases": [
+    "Ruang Lingkup",
+    "Batasan Penelitian",
+    "Ruang Lingkup Penelitian",
+    "Pembatasan Masalah"
+   ]
+  },
+  {
+   "title": "Tujuan Penelitian",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menyatakan apa yang ingin dicapai, sejalan dengan rumusan masalah.",
+   "contents": [
+    "Satu tujuan untuk setiap rumusan masalah",
+    "Kata kerja yang terukur, seperti mengukur, merancang, atau membandingkan"
+   ],
+   "example": "Mengukur pengaruh [variabel X] terhadap [variabel Y] pada [objek].",
+   "aliases": [
+    "Tujuan"
+   ]
+  },
+  {
+   "title": "Manfaat Penelitian",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan siapa yang terbantu oleh hasilnya dan bagaimana.",
+   "contents": [
+    "Manfaat teoretis",
+    "Manfaat praktis"
+   ],
+   "example": "Bagi [pihak], hasil ini dapat dipakai untuk [kegunaan].",
+   "aliases": [
+    "Manfaat",
+    "Kegunaan Penelitian",
+    "Signifikansi Penelitian"
+   ]
+  },
+  {
+   "title": "Tinjauan Pustaka",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menempatkan penelitian Anda di antara teori dan penelitian yang sudah ada.",
+   "contents": [
+    "Pembahasan sumber, bukan sekadar daftar ringkasan"
+   ],
+   "example": "",
+   "aliases": [
+    "Kajian Pustaka",
+    "Tinjauan Literatur",
+    "Studi Pustaka",
+    "Studi Literatur",
+    "Tinjauan Pustaka dan Landasan Teori",
+    "Tinjauan Pustaka dan Dasar Teori",
+    "Landasan Teori",
+    "Kajian Teori"
+   ]
+  },
+  {
+   "title": "Penelitian Terdahulu",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menunjukkan apa yang sudah diketahui dan letak perbedaan penelitian Anda.",
+   "contents": [
+    "Tujuan, metode, dan hasil tiap penelitian",
+    "Persamaan dan perbedaannya dengan penelitian Anda",
+    "Tabel perbandingan bila penelitiannya banyak"
+   ],
+   "example": "[Penulis] ([tahun]) meneliti [topik] dengan [metode] dan menemukan [hasil]. Berbeda dari penelitian itu, penelitian ini [perbedaan].",
+   "aliases": [
+    "Kajian Terdahulu",
+    "Penelitian Sebelumnya",
+    "Penelitian yang Relevan",
+    "Studi Terdahulu",
+    "State of the Art"
+   ]
+  },
+  {
+   "title": "Landasan Teori",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": true,
+   "purpose": "Menjelaskan konsep dan teori yang menjadi dasar analisis.",
+   "contents": [
+    "Definisi setiap konsep utama, dengan sumber",
+    "Rumus atau standar yang dipakai",
+    "Hubungan teori dengan penelitian Anda"
+   ],
+   "example": "Menurut [penulis] ([tahun]), [konsep] adalah [definisi].",
+   "aliases": [
+    "Dasar Teori",
+    "Kajian Teori",
+    "Tinjauan Teori",
+    "Teori",
+    "Kerangka Teori"
+   ]
+  },
+  {
+   "title": "Kerangka Pemikiran",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menghubungkan teori dan variabel menjadi alur pikir penelitian.",
+   "contents": [
+    "Bagan hubungan antarvariabel atau alur berpikir",
+    "Penjelasan bagan"
+   ],
+   "example": "",
+   "aliases": [
+    "Kerangka Berpikir",
+    "Kerangka Konsep",
+    "Kerangka Konseptual"
+   ]
+  },
+  {
+   "title": "Hipotesis",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Dugaan sementara yang akan diuji. Tidak perlu untuk penelitian deskriptif atau eksploratif.",
+   "contents": [
+    "Hipotesis yang bisa diuji dengan data"
+   ],
+   "example": "[Variabel X] berpengaruh terhadap [variabel Y].",
+   "aliases": [
+    "Hipotesis Penelitian"
+   ]
+  },
+  {
+   "title": "Metode Penelitian",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan cara penelitian dilakukan, cukup rinci untuk diulang orang lain.",
+   "contents": [
+    "Alasan pemilihan metode"
+   ],
+   "example": "",
+   "aliases": [
+    "Metodologi Penelitian",
+    "Metodologi",
+    "Metode"
+   ]
+  },
+  {
+   "title": "Jenis Penelitian",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menyebutkan pendekatan yang dipakai dan alasannya.",
+   "contents": [
+    "Kuantitatif, kualitatif, campuran, atau rancang bangun",
+    "Alasan pendekatan itu cocok"
+   ],
+   "example": "",
+   "aliases": [
+    "Desain Penelitian",
+    "Pendekatan Penelitian",
+    "Rancangan Penelitian",
+    "Jenis dan Pendekatan Penelitian"
+   ]
+  },
+  {
+   "title": "Lokasi dan Waktu Penelitian",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menyebutkan tempat dan waktu pengambilan data.",
+   "contents": [
+    "Lokasi",
+    "Rentang waktu"
+   ],
+   "example": "",
+   "aliases": [
+    "Tempat dan Waktu Penelitian",
+    "Waktu dan Tempat Penelitian",
+    "Lokasi Penelitian"
+   ]
+  },
+  {
+   "title": "Populasi dan Sampel",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan siapa atau apa yang diteliti dan cara memilihnya.",
+   "contents": [
+    "Populasi",
+    "Teknik dan jumlah sampel, dengan alasannya"
+   ],
+   "example": "",
+   "aliases": [
+    "Subjek Penelitian",
+    "Sampel",
+    "Objek Penelitian",
+    "Partisipan"
+   ]
+  },
+  {
+   "title": "Teknik Pengumpulan Data",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan cara memperoleh data.",
+   "contents": [
+    "Pengukuran, kuesioner, wawancara, observasi, atau dokumentasi",
+    "Alat atau instrumen, termasuk kalibrasi atau uji validitasnya"
+   ],
+   "example": "",
+   "aliases": [
+    "Metode Pengumpulan Data",
+    "Pengumpulan Data",
+    "Instrumen Penelitian"
+   ]
+  },
+  {
+   "title": "Teknik Analisis Data",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan cara data diolah untuk menjawab rumusan masalah.",
+   "contents": [
+    "Langkah pengolahan",
+    "Uji statistik atau teknik analisis",
+    "Perangkat lunak yang dipakai"
+   ],
+   "example": "",
+   "aliases": [
+    "Metode Analisis Data",
+    "Analisis Data",
+    "Pengolahan Data"
+   ]
+  },
+  {
+   "title": "Jadwal dan Biaya",
+   "level": 1,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menunjukkan bahwa rencana ini bisa diselesaikan.",
+   "contents": [],
+   "example": "",
+   "aliases": [
+    "Biaya dan Jadwal",
+    "Jadwal Penelitian",
+    "Rencana Jadwal dan Biaya"
+   ]
+  },
+  {
+   "title": "Jadwal Penelitian",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Merinci kegiatan per minggu atau bulan.",
+   "contents": [
+    "Tabel kegiatan dan waktunya"
+   ],
+   "example": "",
+   "aliases": [
+    "Jadwal",
+    "Jadwal Kegiatan"
+   ]
+  },
+  {
+   "title": "Rencana Anggaran Biaya",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Merinci kebutuhan biaya, bila diminta.",
+   "contents": [
+    "Tabel barang, jumlah, dan harga"
+   ],
+   "example": "",
+   "aliases": [
+    "Anggaran",
+    "Biaya",
+    "RAB",
+    "Anggaran Biaya"
+   ]
+  },
+  {
+   "title": "Daftar Pustaka",
+   "level": 1,
+   "required": true,
+   "numbered": false,
+   "open": false,
+   "purpose": "Mencatat semua sumber yang dikutip, supaya pembaca bisa menelusurinya.",
+   "contents": [
+    "Hanya sumber yang benar-benar dikutip di dalam teks",
+    "Satu gaya sitasi yang konsisten, sesuai permintaan kampus"
+   ],
+   "example": "[Nama belakang], [Inisial]. ([Tahun]). [Judul]. [Penerbit atau nama jurnal].",
+   "aliases": [
+    "Daftar Referensi",
+    "Referensi",
+    "Daftar Rujukan",
+    "Daftar Acuan"
+   ]
+  },
+  {
+   "title": "Lampiran",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menyimpan bahan pendukung yang terlalu panjang untuk isi utama.",
+   "contents": [
+    "Data mentah",
+    "Instrumen atau kuesioner",
+    "Gambar rangkaian, kode, atau dokumentasi"
+   ],
+   "example": "",
+   "aliases": [
+    "Lampiran-Lampiran",
+    "Daftar Lampiran"
+   ]
+  }
+ ],
+ "format": {
+  "font": "Times New Roman",
+  "size": 12,
+  "spacing": 1.5,
+  "top": 4,
+  "left": 4,
+  "right": 3,
+  "bottom": 3
+ }
+}

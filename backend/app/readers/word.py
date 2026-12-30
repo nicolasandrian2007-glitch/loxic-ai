@@ -11,7 +11,7 @@ import docx
 from docx.oxml import parse_xml
 from docx.oxml.ns import qn
 
-from .common import check_office_file, clean, result
+from .common import GUIDE_STYLE, check_office_file, clean, result
 
 BLOCKS = 150
 MATH = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
@@ -54,6 +54,10 @@ class _Reader:
         found = element.find(MATH + name)
         return "" if found is None else self.text(found)
 
+    def style_name(self, paragraph) -> str:
+        style = self.styles.get(paragraph.style)
+        return "" if style is None else (style.name or "").lower()
+
     def heading_level(self, paragraph) -> int | None:
         style = self.styles.get(paragraph.style)
         seen = set()
@@ -85,8 +89,16 @@ class _Reader:
                 if rows := self.rows(element):
                     yield {"type": "table", "rows": rows}
             elif text := clean(self.text(element)).strip():
-                level = self.heading_level(element)
-                yield {"type": "heading", "text": text, "level": level} if level else {"type": "text", "text": text}
+                if level := self.heading_level(element):
+                    yield {"type": "heading", "text": text, "level": level}
+                    continue
+                block = {"type": "text", "text": text}
+                name = self.style_name(element)
+                if name == GUIDE_STYLE.lower():
+                    block["guide"] = True
+                elif name.startswith("toc "):
+                    block["contents"] = True  # A line of the table of contents.
+                yield block
         yield from self.notes()
 
     def notes(self) -> Iterator[dict]:

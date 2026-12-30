@@ -10,8 +10,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | 4 | Local AI and search | Search documents by meaning with the internet off | Done |
 | 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | Done |
 | 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | Done |
-| 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | Next |
-| 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | |
+| 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | Done |
+| 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Next |
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | |
 | 10 | Agent Office screen | Watch the agents work live | |
 | 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | |
@@ -68,6 +68,21 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   to a minute when the model must first load from the HDD. The review caught 13 of 14 wrong
   claims and kept 12 of 12 right ones, but it was tuned on these claims.
 - **Summaries of long documents** read 10 passages spread over the file, and say so.
+- **Templates** (`backend/app/library`) are LOXIC.AI's own wording of the common structure,
+  compared with real guidelines from UGM, UI, Unand, UIN Malang and Umsida. There is no
+  national standard, so each one names its basis and a campus guideline can be imported.
+- **Template Agent:** code finds headings (`outline.py`) and compares them; the model only
+  matches headings with other names, and those are labelled as its guess. From a guideline
+  it may only take over titles and sentences that are literally in the text, and the user
+  sees the result before it is used.
+- **A "Sistematika Penulisan" that describes the chapters does not count as those
+  chapters**, or missing ones would go unnoticed. Found in real theses.
+- **Exported files** are downloaded by the browser, so the app still writes nothing into a
+  project folder. Guidance has its own Word style; the search index and the check skip it.
+- **Structure measured on 2026-12-30:** 39 of 41 headings in made-up drafts right, after one
+  prompt change on the same drafts. Three published theses (all partial files) were read
+  right after fixes; no complete thesis has been tried. Six real guidelines imported in
+  10 to 45 s; most need a few corrections by the user.
 - **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".

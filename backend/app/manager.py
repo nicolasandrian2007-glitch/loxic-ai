@@ -19,7 +19,7 @@ from .db import connect
 from .errors import AppError
 from .jobs import Job
 
-ACTIONS = ("answer", "summary", "list_files", "tidy", "later", "help")
+ACTIONS = ("answer", "summary", "list_files", "tidy", "template", "later", "help")
 PASSAGES = 10
 HISTORY = 6
 
@@ -31,7 +31,10 @@ Use this when in doubt.
 - summary: summarise one or more whole documents that are named, or clearly meant from the conversation
 - list_files: which documents are there
 - tidy: sort, move or rename files
-- later: write a new chapter or draft, find new papers on the internet, or make a template
+- template: choose, make or change a document template or outline, export one to Word, or check whether a \
+draft has the right chapters
+- later: write the text of a chapter or draft ("susun draf Bab 2", "tuliskan latar belakang"), or find new \
+papers on the internet
 - help: only a greeting, thanks, or a question about what this app can do
 
 queries: 1 to 3 short search queries for the student's documents. Each must make sense without the \
@@ -79,15 +82,19 @@ _ENGLISH = set("the what which who why how when where is are was were does do di
 
 HELP = (
     "Saya bisa menjawab pertanyaan dari dokumen di proyek ini lengkap dengan sumbernya, meringkas dokumen, "
-    "dan menunjukkan dokumen apa saja yang sudah dibaca.\n\nContoh: “Apa hasil penelitian terdahulu tentang "
+    "dan menunjukkan dokumen apa saja yang sudah dibaca. Untuk susunan bab, buka tab Template.\n\nContoh: “Apa hasil penelitian terdahulu tentang "
     "sensor pH?” atau “Ringkas proposal.docx”."
 )
 TIDY = (
     "Merapikan file adalah tugas File Manager Agent. Buka tab Dokumen, pilih foldernya, lalu klik “Rapikan "
     "folder ini”. File baru dipindahkan setelah Anda setujui."
 )
+TEMPLATE = (
+    "Susunan bab adalah tugas Template Agent. Buka tab Template untuk memilih atau mengubah template, memeriksa "
+    "susunan draf, dan mengunduhnya sebagai file Word."
+)
 LATER = (
-    "Menulis draf, mencari jurnal di internet, dan membuat template belum tersedia. Sekarang saya bisa "
+    "Menulis draf dan mencari jurnal di internet belum tersedia. Sekarang saya bisa "
     "menjawab pertanyaan dan membuat ringkasan dari dokumen di proyek ini."
 )
 NOT_FOUND = (
@@ -129,6 +136,8 @@ def _reply(project_id: int, message_id: int, question: str, job: Job) -> dict:
             return _plain("text", HELP)
         case "tidy":
             return _plain("text", TIDY)
+        case "template":
+            return _plain("text", TEMPLATE)
         case "later":
             return _plain("text", LATER)
         case "list_files":

@@ -161,7 +161,8 @@ def rename_file(project_id: int, folder_id: int, old: str, new: str) -> None:
             db.execute(
                 "UPDATE OR REPLACE indexed_files SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old)
             )
-            db.execute("UPDATE chat_sources SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old))
+            for table in ("chat_sources", "structure_checks"):
+                db.execute(f"UPDATE {table} SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old))
 
 
 def forget_folder(project_id: int, folder_id: int) -> None:

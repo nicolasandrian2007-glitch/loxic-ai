@@ -1,0 +1,193 @@
+{
+ "name": "Laporan praktikum",
+ "numbering": "angka",
+ "cover": true,
+ "summary": "Tujuan, teori, langkah kerja, hasil, dan pembahasan.",
+ "basis": "Susunan umum laporan laboratorium. Urutannya berbeda di tiap laboratorium, misalnya pedoman praktikum FAI Umsida (2025), jadi ikuti modul praktikum Anda. Format awal: margin kiri dan atas 3 cm, kanan dan bawah 2 cm, Times New Roman 12, spasi 1,5.",
+ "format": {
+  "font": "Times New Roman",
+  "size": 12,
+  "spacing": 1.5,
+  "top": 3,
+  "left": 3,
+  "right": 2,
+  "bottom": 2
+ },
+ "sections": [
+  {
+   "title": "Daftar Isi",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menunjukkan letak setiap bagian. Diisi otomatis oleh Word dari judul-judul bab.",
+   "contents": [],
+   "example": "",
+   "aliases": []
+  },
+  {
+   "title": "Tujuan Praktikum",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menyatakan kemampuan atau hasil yang ingin dicapai.",
+   "contents": [
+    "Tujuan sesuai modul praktikum"
+   ],
+   "example": "Mengukur [besaran] dengan [alat].",
+   "aliases": [
+    "Tujuan",
+    "Tujuan Percobaan"
+   ]
+  },
+  {
+   "title": "Dasar Teori",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": true,
+   "purpose": "Menjelaskan teori yang dipakai untuk membaca hasil.",
+   "contents": [
+    "Konsep dan rumus yang dipakai",
+    "Sumber teori"
+   ],
+   "example": "Menurut [penulis] ([tahun]), [konsep] adalah [definisi].",
+   "aliases": [
+    "Landasan Teori",
+    "Tinjauan Pustaka",
+    "Teori Dasar",
+    "Teori"
+   ]
+  },
+  {
+   "title": "Alat dan Bahan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Mencatat semua yang dipakai.",
+   "contents": [
+    "Nama, ukuran, dan jumlah alat",
+    "Nama dan jumlah bahan"
+   ],
+   "example": "",
+   "aliases": [
+    "Bahan dan Alat"
+   ]
+  },
+  {
+   "title": "Prosedur Kerja",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan langkah yang benar-benar dilakukan.",
+   "contents": [
+    "Langkah berurutan",
+    "Gambar rangkaian atau susunan alat"
+   ],
+   "example": "",
+   "aliases": [
+    "Langkah Kerja",
+    "Cara Kerja",
+    "Langkah Percobaan",
+    "Prosedur Percobaan",
+    "Prosedur",
+    "Metode Praktikum"
+   ]
+  },
+  {
+   "title": "Hasil Pengamatan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menyajikan data yang diperoleh apa adanya.",
+   "contents": [
+    "Tabel data beserta satuannya",
+    "Perhitungan"
+   ],
+   "example": "",
+   "aliases": [
+    "Hasil",
+    "Data Pengamatan",
+    "Hasil Praktikum",
+    "Hasil Percobaan",
+    "Data Hasil Pengamatan"
+   ]
+  },
+  {
+   "title": "Pembahasan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan arti data dan membandingkannya dengan teori.",
+   "contents": [
+    "Perbandingan hasil dengan teori",
+    "Sumber kesalahan"
+   ],
+   "example": "Hasil pengukuran [besaran] berbeda dari teori karena [alasan].",
+   "aliases": [
+    "Analisis Data",
+    "Analisis",
+    "Analisis dan Pembahasan"
+   ]
+  },
+  {
+   "title": "Kesimpulan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjawab tujuan praktikum.",
+   "contents": [
+    "Satu jawaban untuk setiap tujuan"
+   ],
+   "example": "",
+   "aliases": [
+    "Simpulan",
+    "Penutup",
+    "Kesimpulan dan Saran"
+   ]
+  },
+  {
+   "title": "Daftar Pustaka",
+   "level": 1,
+   "required": true,
+   "numbered": false,
+   "open": false,
+   "purpose": "Mencatat semua sumber yang dikutip, supaya pembaca bisa menelusurinya.",
+   "contents": [
+    "Hanya sumber yang benar-benar dikutip di dalam teks",
+    "Satu gaya sitasi yang konsisten, sesuai permintaan kampus"
+   ],
+   "example": "[Nama belakang], [Inisial]. ([Tahun]). [Judul]. [Penerbit atau nama jurnal].",
+   "aliases": [
+    "Daftar Referensi",
+    "Referensi",
+    "Daftar Rujukan",
+    "Daftar Acuan"
+   ]
+  },
+  {
+   "title": "Lampiran",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menyimpan bahan pendukung yang terlalu panjang untuk isi utama.",
+   "contents": [
+    "Data mentah",
+    "Instrumen atau kuesioner",
+    "Gambar rangkaian, kode, atau dokumentasi"
+   ],
+   "example": "",
+   "aliases": [
+    "Lampiran-Lampiran",
+    "Daftar Lampiran"
+   ]
+  }
+ ]
+}

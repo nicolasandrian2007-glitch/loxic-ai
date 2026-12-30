@@ -64,6 +64,8 @@ def _docx(part: dict) -> Iterator[dict]:
             yield {"text": text, "place": {"start": start, "section": section}}
 
     for number, block in enumerate(part["blocks"]):
+        if block.get("guide"):
+            continue  # Its examples must never be found as if they were the student's data.
         if block["type"] == "table":
             text = "\n".join(filter(None, map(_row_text, block["rows"])))
         else:

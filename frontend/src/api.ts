@@ -207,3 +207,97 @@ export const askChat = (projectId: number, text: string) => request<void>("POST"
 export const prepareChat = (projectId: number) => request<void>("POST", `${chat(projectId)}/prepare`);
 export const stopChat = (projectId: number) => request<void>("DELETE", `${chat(projectId)}/current`);
 export const clearChat = (projectId: number) => request<void>("DELETE", chat(projectId));
+
+export type TemplateSection = {
+  title: string;
+  level: 1 | 2 | 3;
+  required: boolean;
+  numbered: boolean;
+  open: boolean;
+  purpose: string;
+  contents: string[];
+  example: string;
+  aliases: string[];
+};
+export const FONTS = ["Times New Roman", "Arial", "Calibri", "Cambria"] as const;
+export const NUMBERINGS = { bab: "BAB I, 1.1", angka: "1., 1.1", tanpa: "Tanpa nomor" } as const;
+export type TemplateFormat = {
+  font: (typeof FONTS)[number];
+  size: number;
+  spacing: number;
+  top: number;
+  left: number;
+  right: number;
+  bottom: number;
+};
+export type Template = {
+  name: string;
+  basis: string;
+  title: string;
+  numbering: keyof typeof NUMBERINGS;
+  cover: boolean;
+  format: TemplateFormat;
+  sections: TemplateSection[];
+};
+export type HeadingPlace = { title: string; start: number; page: number | null };
+export type CheckedSection = {
+  title: string;
+  level: number;
+  required: boolean;
+  by_ai: boolean;
+  empty: boolean;
+  misplaced: boolean;
+  found: HeadingPlace | null;
+};
+export type StructureCheck = {
+  folder_id: number;
+  path: string;
+  outdated: boolean;
+  items: CheckedSection[];
+  extra: (HeadingPlace & { level: number })[];
+  headings: number;
+  note: string | null;
+};
+export type TemplateStatus = {
+  ai: IndexStatus["ai"];
+  model: string;
+  running: boolean;
+  step: string;
+  error: string | null;
+  library: { key: DocType; name: string; summary: string }[];
+  template: Template | null;
+  imported: Template | null;
+  check: StructureCheck | null;
+};
+export type DraftFile = { folder_id: number; path: string };
+
+const template = (projectId: number) => `/projects/${projectId}/template`;
+export const getTemplate = (projectId: number, signal?: AbortSignal) =>
+  request<TemplateStatus>("GET", template(projectId), undefined, signal);
+export const chooseTemplate = (projectId: number, key: DocType) =>
+  request<Template>("POST", template(projectId), { key });
+export const saveTemplate = (projectId: number, changed: Template) =>
+  request<Template>("PUT", template(projectId), changed);
+export const listDrafts = (projectId: number, signal?: AbortSignal) =>
+  request<DraftFile[]>("GET", `${template(projectId)}/files`, undefined, signal);
+export const importTemplate = (projectId: number, file: DraftFile, kind: "example" | "guideline") =>
+  request<void>("POST", `${template(projectId)}/import`, { ...file, kind });
+export const acceptImport = (projectId: number) => request<Template>("POST", `${template(projectId)}/import/accept`);
+export const discardImport = (projectId: number) => request<void>("DELETE", `${template(projectId)}/import`);
+export const stopTemplateJob = (projectId: number) => request<void>("DELETE", `${template(projectId)}/job`);
+export const checkDraft = (projectId: number, file: DraftFile) =>
+  request<void>("POST", `${template(projectId)}/check`, file);
+export const suggestSections = (projectId: number, position: number) =>
+  request<string[]>("POST", `${template(projectId)}/sections/${position}/suggestions`);
+
+export async function downloadTemplate(projectId: number, name: string, guide: boolean): Promise<void> {
+  const response = await fetch(`/api${template(projectId)}/docx?guide=${guide}`);
+  if (!response.ok) throw new Error("File Word gagal dibuat. Coba lagi.");
+  const address = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = address;
+  link.download = `${name}.docx`;
+  link.click();
+  // Not at once: some browsers start reading the file only after the click.
+  window.setTimeout(() => URL.revokeObjectURL(address), 10_000);
+}

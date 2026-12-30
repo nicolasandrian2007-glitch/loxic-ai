@@ -1,0 +1,212 @@
+{
+ "name": "Makalah",
+ "numbering": "bab",
+ "cover": true,
+ "summary": "Pendahuluan, pembahasan, dan penutup.",
+ "basis": "Susunan umum makalah kuliah. Dosen sering memberi ketentuan sendiri, jadi cocokkan dahulu. Format awal: margin kiri dan atas 4 cm, kanan dan bawah 3 cm, Times New Roman 12, spasi 1,5.",
+ "sections": [
+  {
+   "title": "Kata Pengantar",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Mengantar pembaca dan berterima kasih kepada pihak yang membantu.",
+   "contents": [
+    "Pengantar singkat tentang dokumen",
+    "Ucapan terima kasih",
+    "Kota, tanggal, dan nama penulis"
+   ],
+   "example": "",
+   "aliases": [
+    "Prakata",
+    "Ucapan Terima Kasih"
+   ]
+  },
+  {
+   "title": "Daftar Isi",
+   "level": 1,
+   "required": true,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menunjukkan letak setiap bagian. Diisi otomatis oleh Word dari judul-judul bab.",
+   "contents": [],
+   "example": "",
+   "aliases": []
+  },
+  {
+   "title": "Pendahuluan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Mengenalkan masalah, tujuan, dan cakupan dokumen.",
+   "contents": [],
+   "example": "",
+   "aliases": []
+  },
+  {
+   "title": "Latar Belakang",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjelaskan mengapa topik ini perlu dibahas, dari keadaan umum mengerucut ke masalah khusus.",
+   "contents": [
+    "Keadaan umum yang didukung data atau sumber",
+    "Masalah atau kesenjangan yang belum terjawab",
+    "Alasan memilih topik, objek, atau lokasi"
+   ],
+   "example": "[Topik] berperan penting dalam [bidang] (sumber). Namun, di [lokasi atau objek] masih terjadi [masalah]. Penelitian sebelumnya belum membahas [kesenjangan].",
+   "aliases": [
+    "Latar Belakang Masalah",
+    "Latar Belakang Penelitian"
+   ]
+  },
+  {
+   "title": "Rumusan Masalah",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Merumuskan masalah menjadi pertanyaan yang bisa dijawab.",
+   "contents": [
+    "Pertanyaan yang spesifik",
+    "Setiap pertanyaan terjawab di bagian hasil"
+   ],
+   "example": "Bagaimana pengaruh [variabel X] terhadap [variabel Y] pada [objek]?",
+   "aliases": [
+    "Perumusan Masalah",
+    "Identifikasi Masalah",
+    "Pertanyaan Penelitian"
+   ]
+  },
+  {
+   "title": "Tujuan Penulisan",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menyatakan apa yang ingin dicapai, sejalan dengan rumusan masalah.",
+   "contents": [
+    "Satu tujuan untuk setiap rumusan masalah",
+    "Kata kerja yang terukur, seperti mengukur, merancang, atau membandingkan"
+   ],
+   "example": "Mengukur pengaruh [variabel X] terhadap [variabel Y] pada [objek].",
+   "aliases": [
+    "Tujuan",
+    "Tujuan Makalah",
+    "Tujuan Penelitian"
+   ]
+  },
+  {
+   "title": "Pembahasan",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": true,
+   "purpose": "Menjawab rumusan masalah satu per satu, berdasarkan sumber.",
+   "contents": [
+    "Satu subbab untuk setiap rumusan masalah",
+    "Pendapat yang didukung sumber"
+   ],
+   "example": "",
+   "aliases": [
+    "Isi",
+    "Isi dan Pembahasan"
+   ]
+  },
+  {
+   "title": "Penutup",
+   "level": 1,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Merangkum jawaban penelitian dan memberi saran.",
+   "contents": [],
+   "example": "",
+   "aliases": [
+    "Kesimpulan dan Saran",
+    "Simpulan dan Saran",
+    "Kesimpulan"
+   ]
+  },
+  {
+   "title": "Kesimpulan",
+   "level": 2,
+   "required": true,
+   "numbered": true,
+   "open": false,
+   "purpose": "Menjawab rumusan masalah secara singkat.",
+   "contents": [
+    "Satu jawaban untuk setiap rumusan masalah",
+    "Tidak ada data atau teori baru"
+   ],
+   "example": "Berdasarkan hasil penelitian, [jawaban rumusan masalah].",
+   "aliases": [
+    "Simpulan"
+   ]
+  },
+  {
+   "title": "Saran",
+   "level": 2,
+   "required": false,
+   "numbered": true,
+   "open": false,
+   "purpose": "Memberi arah perbaikan atau penelitian lanjutan.",
+   "contents": [
+    "Saran yang berasal dari temuan atau keterbatasan Anda"
+   ],
+   "example": "Penelitian selanjutnya dapat [saran] karena [keterbatasan].",
+   "aliases": [
+    "Rekomendasi"
+   ]
+  },
+  {
+   "title": "Daftar Pustaka",
+   "level": 1,
+   "required": true,
+   "numbered": false,
+   "open": false,
+   "purpose": "Mencatat semua sumber yang dikutip, supaya pembaca bisa menelusurinya.",
+   "contents": [
+    "Hanya sumber yang benar-benar dikutip di dalam teks",
+    "Satu gaya sitasi yang konsisten, sesuai permintaan kampus"
+   ],
+   "example": "[Nama belakang], [Inisial]. ([Tahun]). [Judul]. [Penerbit atau nama jurnal].",
+   "aliases": [
+    "Daftar Referensi",
+    "Referensi",
+    "Daftar Rujukan",
+    "Daftar Acuan"
+   ]
+  },
+  {
+   "title": "Lampiran",
+   "level": 1,
+   "required": false,
+   "numbered": false,
+   "open": false,
+   "purpose": "Menyimpan bahan pendukung yang terlalu panjang untuk isi utama.",
+   "contents": [
+    "Data mentah",
+    "Instrumen atau kuesioner",
+    "Gambar rangkaian, kode, atau dokumentasi"
+   ],
+   "example": "",
+   "aliases": [
+    "Lampiran-Lampiran",
+    "Daftar Lampiran"
+   ]
+  }
+ ],
+ "format": {
+  "font": "Times New Roman",
+  "size": 12,
+  "spacing": 1.5,
+  "top": 4,
+  "left": 4,
+  "right": 3,
+  "bottom": 3
+ }
+}

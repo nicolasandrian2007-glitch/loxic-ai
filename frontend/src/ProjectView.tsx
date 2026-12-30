@@ -15,9 +15,10 @@ import ChatPanel from "./ChatPanel";
 import DocumentView from "./DocumentView";
 import FileBrowser from "./FileBrowser";
 import SearchPanel from "./SearchPanel";
+import TemplatePanel from "./TemplatePanel";
 import { button, primaryButton } from "./ui";
 
-const TABS = { dokumen: "Dokumen", tanya: "Tanya" } as const;
+const TABS = { dokumen: "Dokumen", tanya: "Tanya", template: "Template" } as const;
 
 export default function ProjectView({ projectId }: { projectId: number }) {
   const [project, setProject] = useState<Project | null>(null);
@@ -26,6 +27,7 @@ export default function ProjectView({ projectId }: { projectId: number }) {
   const [tab, setTab] = useState<keyof typeof TABS>("dokumen");
   // Counts file moves, because they make shown search results out of date.
   const [moves, setMoves] = useState(0);
+  const [unsaved, setUnsaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -106,6 +108,7 @@ export default function ProjectView({ projectId }: { projectId: number }) {
                 aria-current={tab === name ? "page" : undefined}
                 className={`-mb-px cursor-pointer border-b pb-2 ${tab === name ? "border-text" : "border-transparent text-muted hover:text-text"}`}
                 onClick={() => {
+                  if (name !== tab && unsaved && !window.confirm("Perubahan template belum disimpan. Tinggalkan saja?")) return;
                   setTab(name);
                   setFound(null);
                 }}
@@ -125,6 +128,12 @@ export default function ProjectView({ projectId }: { projectId: number }) {
                 onOpen={setFound}
                 onShowDocuments={() => setTab("dokumen")}
               />
+            </div>
+          )}
+
+          {tab === "template" && (
+            <div hidden={found !== null}>
+              <TemplatePanel project={project} moves={moves} onOpen={setFound} onDirty={setUnsaved} />
             </div>
           )}
 
