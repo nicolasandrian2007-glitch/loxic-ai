@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { errorMessage, listFiles, type Entry, type Folder } from "./api";
+import DocumentView from "./DocumentView";
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
 const numberFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
@@ -14,6 +15,7 @@ export default function FileBrowser({ projectId, folder }: { projectId: number; 
   const [parts, setParts] = useState<string[]>([]);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [openFile, setOpenFile] = useState<string | null>(null);
   const path = parts.join("/");
 
   useEffect(() => {
@@ -25,6 +27,18 @@ export default function FileBrowser({ projectId, folder }: { projectId: number; 
       .catch((e) => controller.signal.aborted || setError(errorMessage(e)));
     return () => controller.abort();
   }, [projectId, folder.id, path]);
+
+  if (openFile !== null) {
+    return (
+      <DocumentView
+        projectId={projectId}
+        folderId={folder.id}
+        path={[...parts, openFile].join("/")}
+        name={openFile}
+        onClose={() => setOpenFile(null)}
+      />
+    );
+  }
 
   const crumbs = [folder.path.split("\\").at(-1)!, ...parts];
 
@@ -73,8 +87,15 @@ export default function FileBrowser({ projectId, folder }: { projectId: number; 
                     >
                       {entry.name}/
                     </button>
+                  ) : entry.readable ? (
+                    <button
+                      className="cursor-pointer text-left hover:underline"
+                      onClick={() => setOpenFile(entry.name)}
+                    >
+                      {entry.name}
+                    </button>
                   ) : (
-                    entry.name
+                    <span className="text-muted">{entry.name}</span>
                   )}
                 </td>
                 <td className="py-2.5 pl-4 text-right whitespace-nowrap text-muted">
@@ -87,6 +108,11 @@ export default function FileBrowser({ projectId, folder }: { projectId: number; 
             ))}
           </tbody>
         </table>
+      )}
+      {entries?.some((entry) => entry.kind === "file" && !entry.readable) && (
+        <p className="mt-4 text-sm text-muted">
+          File berwarna redup belum bisa dibaca. LOXIC.AI membaca PDF, DOCX, CSV, dan XLSX.
+        </p>
       )}
     </section>
   );

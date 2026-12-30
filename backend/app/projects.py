@@ -2,13 +2,14 @@ import sqlite3
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, StringConstraints
 
 from . import sandbox
 from .db import connect
 from .errors import AppError
 from .folder_dialog import ask_for_folder
+from .readers import is_readable, read_document
 
 router = APIRouter(prefix="/api")
 
@@ -44,6 +45,30 @@ class Entry(BaseModel):
     kind: Literal["folder", "file"]
     size: int | None
     modified: float
+    readable: bool
+
+
+class Block(BaseModel):
+    type: Literal["page", "heading", "text", "table"]
+    text: str | None = None
+    level: int | None = None
+    section: str | None = None
+    page: int | None = None
+    page_label: str | None = None
+    rows: list[list[str]] | None = None
+    first_row: int | None = None
+
+
+class Document(BaseModel):
+    kind: Literal["pdf", "docx", "csv", "xlsx"]
+    blocks: list[Block]
+    start: int
+    count: int
+    total: int | None
+    previous: int | None
+    next: int | None
+    sheets: list[str]
+    notes: list[str]
 
 
 class ChosenFolder(BaseModel):
@@ -112,7 +137,24 @@ def disallow_folder(project_id: int, folder_id: int) -> None:
 def list_files(project_id: int, folder_id: int, path: str = "") -> list[Entry]:
     with connect() as db:
         root = _find_folder(db, project_id, folder_id)
-    return [Entry(**entry) for entry in sandbox.list_folder(root, path)]
+    return [
+        Entry(**entry, readable=entry["kind"] == "file" and is_readable(entry["name"]))
+        for entry in sandbox.list_folder(root, path)
+    ]
+
+
+@router.get("/projects/{project_id}/folders/{folder_id}/document")
+def open_document(
+    project_id: int,
+    folder_id: int,
+    path: str,
+    start: Annotated[int, Query(ge=0, le=10_000_000)] = 0,
+    sheet: Annotated[int, Query(ge=0, le=10_000)] = 0,
+) -> Document:
+    """Read one screenful of a file. `start` counts pages, paragraphs or rows."""
+    with connect() as db:
+        root = _find_folder(db, project_id, folder_id)
+    return Document(**read_document(sandbox.resolve_inside(root, path), start, sheet))
 
 
 @router.post("/folder-dialog")

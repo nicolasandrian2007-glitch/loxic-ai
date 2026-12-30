@@ -23,6 +23,26 @@ export type Entry = {
   kind: "folder" | "file";
   size: number | null;
   modified: number;
+  readable: boolean;
+};
+export type Block = {
+  type: "page" | "heading" | "text" | "table";
+  text: string | null;
+  page: number | null;
+  page_label: string | null;
+  rows: string[][] | null;
+  first_row: number | null;
+};
+export type DocumentPage = {
+  kind: "pdf" | "docx" | "csv" | "xlsx";
+  blocks: Block[];
+  start: number;
+  count: number;
+  total: number | null;
+  previous: number | null;
+  next: number | null;
+  sheets: string[];
+  notes: string[];
 };
 
 async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
@@ -62,6 +82,24 @@ export const listFiles = (projectId: number, folderId: number, path: string, sig
   request<Entry[]>(
     "GET",
     `/projects/${projectId}/folders/${folderId}/files?path=${encodeURIComponent(path)}`,
+    undefined,
+    signal,
+  );
+export const openDocument = (
+  projectId: number,
+  folderId: number,
+  path: string,
+  start: number,
+  sheet: number,
+  signal?: AbortSignal,
+) =>
+  request<DocumentPage>(
+    "GET",
+    `/projects/${projectId}/folders/${folderId}/document?${new URLSearchParams({
+      path,
+      start: String(start),
+      sheet: String(sheet),
+    })}`,
     undefined,
     signal,
   );

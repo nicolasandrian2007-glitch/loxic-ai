@@ -6,8 +6,8 @@ One part at a time. A part is finished when its "done when" test passes.
 |---|---|---|---|
 | 1 | Setup and skeleton | Open the app and see the frontend talking to the backend | Done |
 | 2 | Projects and safe folders | Create a project, allow a folder, browse only that folder | Done |
-| 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | Next |
-| 4 | Local AI and search | Search documents by meaning with the internet off | |
+| 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | Done |
+| 4 | Local AI and search | Search documents by meaning with the internet off | Next |
 | 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | |
 | 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | |
 | 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | |
@@ -42,4 +42,10 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
 - **`pypdf` rather than PyMuPDF**, whose AGPL licence complicates distribution.
 - **All disk access goes through `backend/app/sandbox.py`.** It refuses drives, system
   folders, network paths and links that lead out of an allowed folder.
+- **Documents are read in a separate process** (`backend/app/readers/`) with a 60-second
+  limit, because downloaded files may be broken or hostile.
+- **Citation places:** PDFs give page numbers, DOCX files give the nearest heading (Word
+  stores no page numbers), tables give row numbers.
+- **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
+  numbers in Word such as "2.1".
 - **The interface is in Indonesian**, for its intended users. Code and docs are in English.
