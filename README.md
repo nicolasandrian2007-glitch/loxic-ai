@@ -18,6 +18,7 @@ the packages, then the app opens at http://127.0.0.1:5173. Press Ctrl+C to stop.
 | `backend/` | Python (FastAPI), port 8765, reachable only from this computer |
 | `frontend/` | React, TypeScript, Tailwind CSS, Vite |
 | `docs/` | Build plan |
+| `data/` | Your projects database, created on first use and never committed |
 
 ## Checks
 

@@ -5,8 +5,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | # | Part | Done when you can... | Status |
 |---|---|---|---|
 | 1 | Setup and skeleton | Open the app and see the frontend talking to the backend | Done |
-| 2 | Projects and safe folders | Create a project, allow a folder, browse only that folder | Next |
-| 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | |
+| 2 | Projects and safe folders | Create a project, allow a folder, browse only that folder | Done |
+| 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | Next |
 | 4 | Local AI and search | Search documents by meaning with the internet off | |
 | 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | |
 | 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | |
@@ -16,6 +16,9 @@ One part at a time. A part is finished when its "done when" test passes.
 | 10 | Agent Office screen | Watch the agents work live | |
 | 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | |
 | 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
+
+**UI redesign:** after Part 10, once the important features work, run the `unslop` skill
+over the whole interface so it does not look AI-generated. Until then, keep the UI plain.
 
 Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
 
@@ -37,4 +40,6 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   app runs in the browser.
 - **Python 3.13, not 3.15**, because AI libraries support new versions late.
 - **`pypdf` rather than PyMuPDF**, whose AGPL licence complicates distribution.
+- **All disk access goes through `backend/app/sandbox.py`.** It refuses drives, system
+  folders, network paths and links that lead out of an allowed folder.
 - **The interface is in Indonesian**, for its intended users. Code and docs are in English.

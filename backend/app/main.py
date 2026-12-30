@@ -2,18 +2,39 @@
 
 import platform
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-VERSION = "0.1.0"
+from .errors import AppError
+from .projects import router as projects_router
+
+VERSION = "0.2.0"
+APP_ORIGINS = {"http://127.0.0.1:5173", "http://localhost:5173"}
 
 app = FastAPI(title="LOXIC.AI", version=VERSION)
+app.include_router(projects_router)
+
+
+@app.middleware("http")
+async def only_our_frontend(request: Request, call_next):
+    # Without this, any website open in the browser could send commands here:
+    # browsers deliver simple cross-site POSTs even when CORS hides the answer.
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in APP_ORIGINS:
+        return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
+    return await call_next(request)
+
 
 # Reject requests addressed to any other hostname, so a website cannot reach
 # this API by pointing its own domain at 127.0.0.1 (DNS rebinding).
-# There is deliberately no CORS middleware: other origins get no access.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+
+@app.exception_handler(AppError)
+def show_app_error(_: Request, error: AppError) -> JSONResponse:
+    return JSONResponse({"detail": error.message}, status_code=error.status)
 
 
 class Health(BaseModel):

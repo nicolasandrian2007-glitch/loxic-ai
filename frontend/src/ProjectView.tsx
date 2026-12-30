@@ -1,0 +1,132 @@
+import { useEffect, useState } from "react";
+import {
+  allowFolder,
+  chooseFolder,
+  deleteProject,
+  disallowFolder,
+  DOC_TYPES,
+  errorMessage,
+  getProject,
+  type Folder,
+  type Project,
+} from "./api";
+import FileBrowser from "./FileBrowser";
+import { button, primaryButton } from "./ui";
+
+export default function ProjectView({ projectId }: { projectId: number }) {
+  const [project, setProject] = useState<Project | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getProject(projectId, controller.signal)
+      .then(setProject)
+      .catch((e) => controller.signal.aborted || setError(errorMessage(e)));
+    return () => controller.abort();
+  }, [projectId]);
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const addFolder = () =>
+    run(async () => {
+      const { path } = await chooseFolder();
+      if (path === null) return;
+      const updated = await allowFolder(projectId, path);
+      setProject(updated);
+      setSelectedId(updated.folders.at(-1)!.id);
+    });
+
+  const removeFolder = (folder: Folder) => {
+    if (!window.confirm(`Cabut akses ke ${folder.path}?\n\nFile Anda tidak akan dihapus.`)) return;
+    run(async () => {
+      await disallowFolder(projectId, folder.id);
+      setProject(await getProject(projectId));
+    });
+  };
+
+  const removeProject = () => {
+    if (!window.confirm(`Hapus proyek "${project?.name}"?\n\nFile Anda tidak akan dihapus.`)) return;
+    run(async () => {
+      await deleteProject(projectId);
+      window.location.hash = "#/";
+    });
+  };
+
+  const selected = project?.folders.find((f) => f.id === selectedId) ?? project?.folders[0];
+
+  return (
+    <>
+      <a href="#/" className="text-sm text-muted hover:text-text">
+        Semua proyek
+      </a>
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-bad">
+          {error}
+        </p>
+      )}
+      {project && (
+        <>
+          <div className="mt-3 flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold break-words">{project.name}</h1>
+              <p className="mt-1 text-sm text-muted">{DOC_TYPES[project.doc_type]}</p>
+            </div>
+            <button className={button} onClick={removeProject} disabled={busy}>
+              Hapus proyek
+            </button>
+          </div>
+
+          <section className="mt-8">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-medium">Folder yang diizinkan</h2>
+              <button className={primaryButton} onClick={addFolder} disabled={busy}>
+                Tambah folder
+              </button>
+            </div>
+            {project.folders.length === 0 ? (
+              <p className="mt-4 text-sm text-muted">
+                LOXIC.AI belum bisa melihat file apa pun. Tambahkan folder penelitian yang boleh dibaca.
+              </p>
+            ) : (
+              <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+                {project.folders.map((folder) => (
+                  <li key={folder.id} className={`flex items-center ${folder === selected ? "bg-panel" : ""}`}>
+                    <button
+                      className="min-w-0 flex-1 cursor-pointer px-4 py-3 text-left text-sm break-all"
+                      aria-pressed={folder === selected}
+                      onClick={() => setSelectedId(folder.id)}
+                    >
+                      {folder.path}
+                    </button>
+                    <button
+                      className="cursor-pointer px-4 py-3 text-sm text-muted hover:text-bad"
+                      aria-label={`Cabut akses ke ${folder.path}`}
+                      onClick={() => removeFolder(folder)}
+                      disabled={busy}
+                    >
+                      Cabut akses
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {selected && <FileBrowser key={selected.id} projectId={projectId} folder={selected} />}
+        </>
+      )}
+    </>
+  );
+}
