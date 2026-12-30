@@ -4,121 +4,121 @@
 
 # LOXIC.AI
 
-**Bantu menulis skripsi, makalah, dan laporan dari dokumen Anda sendiri,<br>dengan bukti yang bisa dilihat di setiap kalimat bersumber.**
+**Bantu kamu nulis skripsi, makalah, dan laporan dari dokumenmu sendiri.<br>Tiap kalimat yang pakai sumber bisa dicek buktinya.**
 
-Gratis. AI-nya berjalan di komputer Anda, jadi dokumen Anda tidak perlu diunggah ke mana pun.
+Gratis. AI-nya jalan di komputermu sendiri, jadi dokumenmu nggak perlu di-upload ke mana-mana.
 
-### [Unduh untuk Windows](https://github.com/nicolasandrian2007-glitch/loxic-ai/releases/latest)
+### [Download untuk Windows](https://github.com/nicolasandrian2007-glitch/loxic-ai/releases/latest)
 
-[Fitur](#yang-bisa-dilakukan) · [Cara memasang](#cara-memasang) · [Mulai memakai](#mulai-memakai) · [Privasi](#privasi) · [Tanya jawab](#tanya-jawab) · [English](README.en.md)
+[Bisa apa aja](#bisa-apa-aja) · [Cara install](#cara-install) · [Mulai pakai](#mulai-pakai) · [Privasi](#privasi) · [Tanya jawab](#tanya-jawab) · [English](README.en.md)
 
 </div>
 
-![Draf Bab 2 di LOXIC.AI. Kalimat yang belum terbukti digarisbawahi merah, dan kutipan sumber dari kalimat yang diklik tampil di sampingnya.](docs/images/tulis.png)
+![Draf Bab 2 di LOXIC.AI. Kalimat yang belum terbukti digarisbawahi merah, dan kutipan sumber dari kalimat yang diklik muncul di sampingnya.](docs/images/tulis.png)
 
-Garis merah berarti kalimat itu belum terbukti. Klik kalimat mana pun untuk melihat kutipan aslinya.
+Garis merah artinya kalimat itu belum terbukti. Klik kalimatnya buat lihat kutipan asli dari sumbernya.
 
-## Yang bisa dilakukan
+## Bisa apa aja
 
-| Di aplikasi | Gunanya |
+| Menu | Buat apa |
 |---|---|
-| **Dokumen** | Mencari isi PDF, Word, Excel, dan CSV Anda, serta merapikan folder yang berantakan |
-| **Tanya** | Menjawab pertanyaan dari dokumen Anda, lengkap dengan kutipan aslinya |
-| **Sumber** | Mencari jurnal dan memeriksa apakah sebuah referensi benar-benar ada |
-| **Template** | Menyusun kerangka bab, juga dari file pedoman kampus Anda |
-| **Tulis** | Membuat draf bab dari sumber yang Anda setujui, lalu menyimpannya sebagai Word (sitasi APA atau IEEE) |
-| **Agent Office** | Mengerjakan satu perintah, misalnya "susun draf Bab 2", dari awal sampai akhir |
+| **Dokumen** | Cari isi file PDF, Word, Excel, dan CSV kamu, plus beresin folder yang berantakan |
+| **Tanya** | Tanya apa aja soal isi dokumenmu, jawabannya lengkap dengan kutipan asli |
+| **Sumber** | Cari jurnal dan cek apakah sebuah referensi beneran ada |
+| **Template** | Bikin kerangka bab, bisa juga dari file pedoman kampusmu |
+| **Tulis** | Bikin draf bab dari sumber yang kamu setujui, lalu simpan ke Word (sitasi APA atau IEEE) |
+| **Agent Office** | Kasih satu perintah, misalnya "susun draf Bab 2", nanti AI yang bagi-bagi tugasnya |
 
-Cocok untuk skripsi, proposal penelitian, makalah, artikel ilmiah, laporan praktikum, dan laporan proyek.
+Bisa dipakai buat skripsi, proposal penelitian, makalah, artikel ilmiah, laporan praktikum, dan laporan proyek.
 
 <details>
 <summary><b>Lihat tampilannya</b></summary>
 
-**Tanya.** Setiap jawaban menunjukkan kalimat aslinya.
+**Tanya.** Kalimat aslinya bisa langsung kamu lihat di bawah jawaban.
 
-![Tab Tanya: jawaban dengan kutipan asli dan nama dokumennya](docs/images/tanya.png)
+![Menu Tanya: jawaban dengan kutipan asli dan nama dokumennya](docs/images/tanya.png)
 
-**Sumber.** Setujui atau tolak setiap jurnal yang ditemukan.
+**Sumber.** Kamu yang pilih jurnal mana yang dipakai dan mana yang nggak.
 
-![Tab Sumber: tiga artikel jurnal dengan DOI yang sudah dicek dan tombol Setujui dan Tolak](docs/images/sumber.png)
+![Menu Sumber: tiga artikel jurnal dengan DOI yang sudah dicek dan tombol Setujui dan Tolak](docs/images/sumber.png)
 
-**Agent Office.** Lihat apa yang dikerjakan setiap agen dan apa yang menunggu keputusan Anda.
+**Agent Office.** Kelihatan siapa lagi ngerjain apa, dan apa yang masih nunggu keputusanmu.
 
 ![Agent Office: lima agen dengan tugasnya, dan dua hal yang menunggu keputusan pengguna](docs/images/agent-office.png)
 
 </details>
 
-## Cara memasang
+## Cara install
 
-Anda perlu Windows 10 atau 11 (64-bit) dan internet untuk mengunduh model AI sekitar 4 GB, sekali saja.
+Kamu butuh Windows 10 atau 11 (64-bit) dan internet buat download model AI sekitar 4 GB. Cukup sekali aja.
 
-1. **Unduh aplikasinya.** Buka [halaman unduhan](https://github.com/nicolasandrian2007-glitch/loxic-ai/releases/latest), lalu pilih file yang berakhiran `setup.exe` di bagian **Assets**.
-2. **Jalankan file itu.** Jika Windows memperingatkan bahwa penerbitnya tidak dikenal, klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena aplikasi belum punya sertifikat berbayar.
-3. **Pasang [Ollama](https://ollama.com/download)**, program gratis yang menjalankan AI di komputer Anda.
-4. **Unduh AI-nya.** Di LOXIC.AI, buka **Model AI**, lalu klik **Unduh model AI**. Setelah muncul **Siap dipakai**, Anda bisa mulai.
+1. **Download aplikasinya.** Buka [halaman download](https://github.com/nicolasandrian2007-glitch/loxic-ai/releases/latest), terus pilih file yang akhirannya `setup.exe` di bagian **Assets**.
+2. **Buka filenya.** Kalau Windows bilang penerbitnya nggak dikenal, klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena aplikasinya belum punya sertifikat, dan sertifikat itu berbayar.
+3. **Install [Ollama](https://ollama.com/download)**, program gratis yang menjalankan AI di komputermu.
+4. **Download AI-nya.** Di LOXIC.AI, buka **Model AI**, lalu klik **Unduh model AI**. Kalau sudah muncul **Siap dipakai**, berarti beres.
 
-## Mulai memakai
+## Mulai pakai
 
-1. **Buat proyek.** Isi judul karya tulis Anda dan pilih jenisnya.
-2. **Tambahkan folder.** Di tab **Dokumen**, klik **Tambah folder**, lalu **Baca dokumen**.
-3. **Coba bertanya.** Di tab **Tanya**, tulis misalnya "Metode apa yang dipakai penelitian terdahulu?"
-4. **Pilih sumber.** Di tab **Sumber**, cari jurnal dan setujui yang cocok. Lewati langkah ini jika dokumen Anda sudah cukup.
-5. **Buat draf.** Di tab **Tulis**, pilih babnya dan susun drafnya. Periksa buktinya, tulis ulang dengan kata-kata Anda sendiri, lalu klik **Unduh Word**.
+1. **Bikin proyek.** Isi judul tulisanmu, pilih jenisnya, lalu klik **Buat proyek**.
+2. **Masukin folder.** Di menu **Dokumen**, klik **Tambah folder**, lalu **Baca dokumen**.
+3. **Coba tanya.** Di menu **Tanya**, ketik misalnya "Metode apa yang dipakai penelitian terdahulu?"
+4. **Pilih sumber.** Di menu **Sumber**, cari jurnal, lalu klik **Setujui** di yang cocok. Kalau dokumenmu sudah cukup, lewati aja.
+5. **Bikin draf.** Di menu **Tulis**, pilih babnya, lalu klik **Susun draf**. Cek buktinya, tulis ulang pakai kata-katamu sendiri, lalu klik **Unduh Word**.
 
 > [!IMPORTANT]
-> AI bisa salah, juga pada kalimat yang tidak bergaris merah. Baca sumbernya sebelum mengutip, dan ikuti aturan kampus Anda tentang pemakaian AI.
+> AI bisa salah, termasuk di kalimat yang nggak ada garis merahnya. Baca dulu sumbernya sebelum kamu kutip, dan ikuti aturan kampusmu soal pemakaian AI.
 
 ## Privasi
 
-- **Dokumen Anda tetap di komputer Anda.** Aplikasi hanya membaca folder yang Anda izinkan.
-- **File tidak dipindahkan diam-diam.** Anda melihat usulannya dahulu, dan pemindahannya bisa dibatalkan.
-- **Saat mencari jurnal, hanya kata kunci yang dikirim** ke Crossref, OpenAlex, dan DOAJ. Saat memeriksa referensi, yang dikirim adalah data referensi itu.
-- **AI online mati sejak awal.** Jika Anda menyalakannya untuk sebuah proyek, sebagian isi dokumen proyek itu dikirim ke layanan yang Anda pilih.
+- **Dokumenmu tetap di komputermu.** Aplikasi ini cuma baca folder yang kamu izinkan.
+- **File nggak bakal dipindah diam-diam.** Kamu lihat dulu usulannya, dan kalau berubah pikiran bisa dibatalkan.
+- **Waktu cari jurnal, yang dikirim cuma kata kuncinya** ke Crossref, OpenAlex, dan DOAJ. Waktu cek referensi, yang dikirim cuma data referensi itu.
+- **AI online mati dari awal.** Kalau kamu nyalain buat sebuah proyek, sebagian isi dokumen proyek itu dikirim ke layanan yang kamu pilih.
 
 ## Tanya jawab
 
 <details>
-<summary><b>Apakah benar-benar gratis?</b></summary>
+<summary><b>Beneran gratis?</b></summary>
 
-Ya. Aplikasi, Ollama, dan model AI-nya gratis, tanpa akun dan tanpa langganan.
+Iya. Aplikasinya, Ollama, dan model AI-nya gratis. Nggak perlu bikin akun atau langganan.
 </details>
 
 <details>
-<summary><b>Apakah bisa dipakai tanpa internet?</b></summary>
+<summary><b>Bisa dipakai tanpa internet?</b></summary>
 
-Bisa, setelah model AI selesai diunduh. Internet hanya diperlukan untuk mencari jurnal, memeriksa referensi, dan memakai AI online.
+Bisa, setelah model AI-nya selesai di-download. Internet cuma perlu buat cari jurnal, cek referensi, dan pakai AI online.
 </details>
 
 <details>
-<summary><b>Apakah laptop saya cukup kuat?</b></summary>
+<summary><b>Laptopku kuat nggak?</b></summary>
 
-Aplikasi ini baru diuji di satu komputer: Intel i5-11400F, RAM 16 GB, dan kartu grafis RX 6600. Di sana, jawaban dari artikel jurnal sungguhan muncul dalam sekitar 15 detik dan draf satu bab dalam sekitar 3 menit. Tanpa kartu grafis, prosesnya akan lebih lambat.
+Jujur, aplikasi ini baru dites di satu komputer: Intel i5-11400F, RAM 16 GB, dan kartu grafis RX 6600. Di situ, jawaban dari artikel jurnal asli muncul sekitar 15 detik dan draf satu bab jadi sekitar 3 menit. Tanpa kartu grafis, pasti lebih lambat.
 
-Jika terlalu lambat, Anda bisa memakai AI online dengan kunci gratis dari Groq, OpenRouter, atau Google Gemini. Baca dahulu bagian [Privasi](#privasi).
+Kalau kelamaan, kamu bisa pakai AI online dengan kunci API gratis dari Groq, OpenRouter, atau Google Gemini. Baca dulu bagian [Privasi](#privasi), ya.
 </details>
 
 <details>
-<summary><b>Apakah aplikasi ini menulis seluruh skripsi saya?</b></summary>
+<summary><b>Bisa nulis seluruh skripsiku?</b></summary>
 
-Tidak. Aplikasi ini hanya membuat draf untuk bagian yang bersandar pada pustaka. Metode, hasil, hipotesis, dan kesimpulan tetap Anda tulis sendiri karena berisi data dan keputusan Anda.
+Nggak. Aplikasi ini cuma bikin draf buat bagian yang isinya dari pustaka. Metode, hasil, hipotesis, dan kesimpulan tetap kamu tulis sendiri, karena itu data dan keputusanmu.
 </details>
 
 <details>
-<summary><b>Mengapa PDF saya tidak terbaca?</b></summary>
+<summary><b>Kenapa PDF-ku nggak kebaca?</b></summary>
 
-Mungkin PDF itu hasil pindaian, jadi isinya berupa gambar. PDF seperti itu belum bisa dibaca, begitu juga file lama `.doc` dan `.xls`. Simpan ulang file lama sebagai `.docx` atau `.xlsx`.
+Mungkin PDF-nya hasil scan, jadi isinya gambar. Yang begitu belum bisa dibaca, sama kayak file lama `.doc` dan `.xls`. Kalau filenya format lama, simpan ulang jadi `.docx` atau `.xlsx`.
 </details>
 
 <details>
-<summary><b>Seberapa akurat hasilnya?</b></summary>
+<summary><b>Seberapa akurat?</b></summary>
 
-Dalam uji dengan sepuluh artikel jurnal Indonesia, 10 dari 11 jawaban benar. Contohnya masih sedikit dan belum diuji bersama mahasiswa. Hasil lengkapnya, termasuk yang belum tercapai, ada di [catatan pengukuran](docs/KPI.md) (bahasa Inggris).
+Waktu dites pakai sepuluh artikel jurnal Indonesia, 10 dari 11 jawabannya benar. Tapi tesnya masih kecil dan belum dicoba bareng mahasiswa. Hasil lengkapnya, termasuk target yang belum tercapai, ada di [catatan pengukuran](docs/KPI.md) (bahasa Inggris).
 </details>
 
 ## Butuh bantuan?
 
-Menemukan masalah atau punya saran? [Tulis di sini](https://github.com/nicolasandrian2007-glitch/loxic-ai/issues/new) (perlu akun GitHub). Ceritakan apa yang Anda lakukan dan apa yang terjadi. Halaman itu terbuka untuk umum, jadi jangan sertakan isi dokumen pribadi atau kunci API.
+Ada yang error atau punya saran? [Tulis di sini](https://github.com/nicolasandrian2007-glitch/loxic-ai/issues/new) (perlu akun GitHub). Ceritain aja kamu lagi ngapain dan apa yang terjadi. Semua orang bisa baca halaman itu, jadi jangan masukin isi dokumen pribadi atau kunci API.
 
-## Untuk pengembang
+## Buat developer
 
-[Panduan pengembang](docs/DEVELOPMENT.md) menjelaskan cara menjalankan kodenya dan susunan foldernya. Dibuat dengan Python (FastAPI), React, dan Tauri.
+Mau jalanin atau ngubah kodenya? Baca [panduan developer](docs/DEVELOPMENT.md) (bahasa Inggris). Dibuat pakai Python (FastAPI), React, dan Tauri.
