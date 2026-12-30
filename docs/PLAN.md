@@ -14,7 +14,7 @@ One part at a time. A part is finished when its "done when" test passes.
 | 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Done |
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Done |
 | 10 | Agent Office screen | Watch the agents work live | Done |
-| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Done, but not yet tried with a real key |
+| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Done, tried with a real Groq key |
 | 12 | Testing and installer | Measure the KPIs and install it as a Windows app | Next |
 
 **UI redesign:** done after Part 10 with the `unslop` skill. Neutral greys carry the interface;
