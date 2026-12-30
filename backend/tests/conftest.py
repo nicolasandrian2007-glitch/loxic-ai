@@ -1,7 +1,14 @@
+import os
+import tempfile
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+
+# A job that outlives its test must not end up in the user's real database either.
+_leftovers = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+os.environ["LOXIC_DATA_DIR"] = _leftovers.name
 
 
 @pytest.fixture

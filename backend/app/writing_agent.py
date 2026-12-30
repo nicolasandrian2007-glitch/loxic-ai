@@ -290,7 +290,7 @@ def draft(document: str, parts: list[dict], wish: str, known: list[str], library
         if part["own"] or part["holds"]:
             sections.append({**blank, "state": "heading" if part["holds"] else "own"})
             continue
-        job.current = f"Merencanakan {part['title']}"
+        job.hand_to("writing", f"Merencanakan {part['title']}")
         plan = part.get("plan") or _plan(document, part, wish, known)
         if plan["topics"]:
             sections.append({**blank, "state": "heading"})
@@ -374,7 +374,7 @@ def _clean(queries: list[str]) -> list[str]:
 def write_section(
     document: str, blank: dict, queries: list[str], wish: str, library: Library, text: Text, job: Job
 ) -> dict | None:
-    job.current = f"Mencari sumber untuk {blank['title']}"
+    job.hand_to("writing", f"Mencari sumber untuk {blank['title']}")
     sources = library.find(queries)
     if not sources:
         return blank
@@ -384,7 +384,7 @@ def write_section(
     paragraphs, missing = _write(document, blank, wish, sources)
     if normalise(blank["title"]) in _study_titles():
         paragraphs = _by_study(paragraphs, sources)
-    job.current = f"Memeriksa {blank['title']}"
+    job.hand_to("research", f"Mencocokkan kalimat dan sumber di {blank['title']}")
     kept = []
     for paragraph in paragraphs:
         sentences = []
@@ -578,5 +578,5 @@ def require_ready() -> None:
 
 def load_model(job: Job) -> None:
     if not ai.chat_is_loaded():
-        job.current = "Memuat model AI, bisa sampai satu menit"
+        job.hand_to("manager", "Memuat model AI, bisa sampai satu menit")
         ai.load_chat()

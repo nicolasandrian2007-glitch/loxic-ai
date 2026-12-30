@@ -491,3 +491,68 @@ export const downloadDraft = (projectId: number, draft: Draft, style: CitationSt
     `draf ${draft.title}.docx`,
     "File Word gagal dibuat. Coba lagi.",
   );
+
+export const AGENTS = {
+  manager: { name: "Academic Manager", job: "Memahami perintah, membagi tugas, dan menjawab pertanyaan" },
+  file_manager: { name: "File Manager", job: "Membaca dan merapikan dokumen di komputer ini" },
+  template: { name: "Template", job: "Menjaga susunan bab" },
+  research: { name: "Research", job: "Mencari jurnal dan mencocokkan kalimat dengan sumbernya" },
+  writing: { name: "Writing", job: "Menulis draf dari sumber yang Anda setujui" },
+} as const;
+export type AgentKey = keyof typeof AGENTS;
+export type Tab = "dokumen" | "tanya" | "sumber" | "template" | "tulis";
+export type AgentStep = { agent: AgentKey; text: string; at: number };
+export type AgentTask = {
+  id: number;
+  title: string;
+  state: "done" | "paused" | "stopped" | "failed";
+  note: string;
+  tab: Tab | null;
+  started: number;
+  seconds: number;
+  steps: AgentStep[];
+};
+export type Office = {
+  agents: { key: AgentKey; state: "working" | "waiting" | "idle"; text: string }[];
+  running: {
+    title: string;
+    steps: AgentStep[];
+    done: number;
+    total: number;
+    started: number;
+    stopping: boolean;
+  } | null;
+  elsewhere: boolean;
+  waiting: { agent: AgentKey; text: string; tab: Tab }[];
+  history: AgentTask[];
+};
+
+const office = (projectId: number) => `/projects/${projectId}/office`;
+/** `search: false` goes on after a pause, with the sources approved so far. */
+export const instructAgents = (projectId: number, text: string, search = true) =>
+  request<void>("POST", office(projectId), { text, search });
+export const stopAgents = (projectId: number) => request<void>("DELETE", `${office(projectId)}/job`);
+export const forgetTasks = (projectId: number) => request<void>("DELETE", `${office(projectId)}/history`);
+
+/** Follow the agents live. Reconnects by itself; call the returned function to stop. */
+export function watchOffice(projectId: number, onChange: (office: Office) => void, onLost: () => void): () => void {
+  let socket: WebSocket;
+  let timer: number | undefined;
+  let ended = false;
+  const connect = () => {
+    socket = new WebSocket(`ws://${window.location.host}/api${office(projectId)}/live`);
+    socket.onmessage = (message) => onChange(JSON.parse(message.data));
+    socket.onclose = () => {
+      if (ended) return;
+      onLost();
+      timer = window.setTimeout(connect, 1500);
+    };
+  };
+  // Not at once: in development React mounts everything twice, which would open two.
+  timer = window.setTimeout(connect, 0);
+  return () => {
+    ended = true;
+    window.clearTimeout(timer);
+    socket?.close();
+  };
+}

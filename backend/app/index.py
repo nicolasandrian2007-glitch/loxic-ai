@@ -57,7 +57,7 @@ def _folders(project_id: int) -> dict[int, str]:
 
 def start(project_id: int) -> None:
     ai.require_ready()
-    jobs.start("index", project_id, lambda job: update(project_id, job))
+    jobs.start("index", project_id, lambda job: update(project_id, job), "Membaca dokumen", verb="Membaca ")
 
 
 def update(project_id: int, job: Job) -> None:
@@ -85,6 +85,8 @@ def update(project_id: int, job: Job) -> None:
         job.current = path
         _add_file(project_id, folder_id, root, path, state, job)
         job.done += 1
+    job.notes.append(f"{len(todo)} dokumen baru atau berubah dibaca" if todo else "Tidak ada dokumen baru")
+    job.tab = "dokumen"
 
 
 def _add_file(project_id: int, folder_id: int, root: str, path: str, state: tuple[int, int], job: Job) -> None:

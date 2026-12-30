@@ -13,8 +13,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | Done |
 | 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Done |
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Done |
-| 10 | Agent Office screen | Watch the agents work live | Next |
-| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | |
+| 10 | Agent Office screen | Watch the agents work live | Done |
+| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Next |
 | 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
 
 **UI redesign:** after Part 10, once the important features work, run the `unslop` skill
@@ -117,6 +117,14 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   out, Bab 2 with 14 to 24 sentences in 40 to 95 s, 2 or 3 of them flagged. Nothing unsuitable was
   cited. The claim support rate (target 90%) still needs a person to judge real drafts (Part 12).
 - **"Mungkin belum dibahas"** is the model's guess and often wrong.
+- **Agent Office** (`office.py`): one instruction, which the Manager splits over the agents one after
+  the other, with the same functions as the tabs. No LangGraph: the order is fixed code, which is
+  easier to test. It pauses when no approved papers exist yet and the project may go online.
+- **It never replaces a draft,** and never moves files: both stay behind the user's own click.
+- **Live status** goes over a WebSocket (`/office/live`), which checks the page's origin itself,
+  because the browser's usual protection does not cover WebSockets.
+- **`jobs.py` records every step** with the agent that does it. The last 50 tasks per project are kept.
+  Questions asked in the chat are stored there without their text.
 - **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".

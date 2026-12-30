@@ -93,10 +93,11 @@ UNSURE = "Saya tidak menemukan jawaban yang pasti. Ini yang paling mendekati, te
 WHICH_FILE = "Dokumen mana yang ingin diringkas? Sebutkan nama filenya, misalnya “Ringkas proposal.docx”."
 
 
-def reply(project_id: int, message_id: int, question: str, job: Job) -> None:
+def reply(project_id: int, message_id: int, question: str, job: Job, plan: dict | None = None) -> None:
     """Answer one message and store the answer. Expected problems are stored as the answer too."""
+    job.tab = "tanya"
     try:
-        answer = _reply(project_id, message_id, question, job)
+        answer = _reply(project_id, message_id, question, job, plan)
     except AppError as error:
         answer = _plain("error", error.message)
     if job.stop.is_set():
@@ -108,14 +109,15 @@ def _plain(kind: str, text: str) -> dict:
     return {"kind": kind, "text": text, "statements": [], "sources": []}
 
 
-def _reply(project_id: int, message_id: int, question: str, job: Job) -> dict:
-    files = _read_files(project_id)
+def _reply(project_id: int, message_id: int, question: str, job: Job, plan: dict | None) -> dict:
+    files = read_files(project_id)
     history = _history(project_id, message_id)
     if not ai.chat_is_loaded():
         job.current = "Memuat model AI, bisa sampai satu menit"
         ai.load_chat()
-    job.current = "Memahami pertanyaan"
-    plan = _plan(question, history, files)
+    if plan is None:
+        job.current = "Memahami pertanyaan"
+        plan = make_plan(question, history, files)
     if job.stop.is_set():
         return _plain("error", "")
 
@@ -156,6 +158,8 @@ def _reply(project_id: int, message_id: int, question: str, job: Job) -> dict:
         return _plain("error", "")
     job.current = "Memeriksa jawaban"
     review(statements, sources)
+    doubted = sum(statement["problem"] is not None for statement in statements)
+    job.notes.append(f"{len(statements)} pernyataan, {doubted} perlu dicek" if doubted else f"{len(statements)} pernyataan bersumber")
     if all(statement["problem"] for statement in statements):
         note = UNSURE
     return {"kind": "answer", "text": note, "statements": statements, "sources": sources}
@@ -164,7 +168,7 @@ def _reply(project_id: int, message_id: int, question: str, job: Job) -> dict:
 # Understanding the message
 
 
-def _read_files(project_id: int) -> list[tuple[int, str]]:
+def read_files(project_id: int) -> list[tuple[int, str]]:
     with connect() as db:
         rows = db.execute(
             "SELECT i.folder_id, i.path FROM indexed_files i JOIN folders f ON f.id = i.folder_id "
@@ -191,7 +195,7 @@ def _history(project_id: int, before: int) -> list[dict]:
     return messages
 
 
-def _plan(question: str, history: list[dict], files: list[tuple[int, str]]) -> dict:
+def make_plan(question: str, history: list[dict], files: list[tuple[int, str]]) -> dict:
     asked = {
         "files": [PurePosixPath(path).name for _, path in files[:100]],
         "conversation": history,

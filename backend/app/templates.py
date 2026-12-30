@@ -209,8 +209,10 @@ def import_template(project_id: int, request: Import) -> None:
         with connect() as db:
             if db.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone():
                 _save(db, project_id, "imported", template)
+        job.notes.append(f"{len(template.sections)} bagian terbaca, menunggu persetujuan Anda")
+        job.tab = "template"
 
-    jobs.start("template", project_id, work)
+    jobs.start("template", project_id, work, f"Membaca susunan dari {request.path}")
 
 
 @router.post("/import/accept")
@@ -244,11 +246,11 @@ def check(project_id: int, request: FileChoice) -> None:
         root = find_folder(db, project_id, request.folder_id)
         template = _require(db, project_id)
     sandbox.resolve_inside(root, request.path)
-    jobs.start(
-        "template",
-        project_id,
-        lambda job: template_agent.check(project_id, request.folder_id, root, request.path, template.model_dump(), job),
-    )
+    def work(job: jobs.Job) -> None:
+        template_agent.check(project_id, request.folder_id, root, request.path, template.model_dump(), job)
+        job.tab = "template"
+
+    jobs.start("template", project_id, work, f"Memeriksa susunan {request.path}")
 
 
 @router.post("/sections/{position}/suggestions")

@@ -146,7 +146,7 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
           <input
             className={`${field} mt-1 block w-full`}
             value={document ?? writing.document}
-            minLength={5}
+            minLength={2}
             maxLength={300}
             required
             onChange={(event) => setDocument(event.target.value)}

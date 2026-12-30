@@ -1,6 +1,7 @@
 import datetime
 import json
 import sqlite3
+from collections.abc import Callable
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Response
@@ -138,12 +139,17 @@ def change_settings(project_id: int, settings: Settings) -> Settings:
         )
     if settings.mode == "lokal":
         jobs.stop("research", project_id)
+        jobs.stop("office", project_id)  # It may be about to search too.
     return settings
 
 
 @router.post("/search", status_code=202)
 def search(project_id: int, request: Topic) -> None:
     """Find papers about a topic. Only the search words leave this computer."""
+    jobs.start("research", project_id, prepare_search(project_id, request), f"Mencari jurnal: {request.topic}")
+
+
+def prepare_search(project_id: int, request: Topic) -> Callable[[jobs.Job], None]:
     _require_online(project_id)
     research_agent.require_ready()
 
@@ -153,8 +159,10 @@ def search(project_id: int, request: Topic) -> None:
             return
         run = Run(kind="search", topic=request.topic, queries=result["queries"], problems=result["problems"])
         _store(project_id, run, result["records"])
+        job.notes.append(f"{len(result['records'])} karya ditemukan")
+        job.tab = "sumber"
 
-    jobs.start("research", project_id, work)
+    return work
 
 
 @router.post("/check", status_code=202)
@@ -169,8 +177,10 @@ def check(project_id: int, request: References) -> None:
             return
         items = [CheckedReference(**item, source_id=None) for item in result["items"]]
         _store(project_id, Run(kind="check", references=items), result["records"])
+        job.notes.append(f"{sum(item.status == 'match' for item in items)} dari {len(items)} referensi cocok")
+        job.tab = "sumber"
 
-    jobs.start("research", project_id, work)
+    jobs.start("research", project_id, work, "Memeriksa referensi")
 
 
 @router.delete("/job", status_code=202)

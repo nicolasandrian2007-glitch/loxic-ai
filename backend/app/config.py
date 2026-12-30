@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+# The only pages that may talk to this backend.
+APP_ORIGINS = {"http://127.0.0.1:5173", "http://localhost:5173"}
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 

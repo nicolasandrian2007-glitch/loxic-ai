@@ -9,6 +9,6 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // The browser only talks to Vite; Vite forwards API calls to the backend.
-    proxy: { "/api": "http://127.0.0.1:8765" },
+    proxy: { "/api": { target: "http://127.0.0.1:8765", ws: true } },
   },
 });

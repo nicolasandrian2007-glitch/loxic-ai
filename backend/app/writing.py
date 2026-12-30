@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+from collections.abc import Callable
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Response
@@ -153,7 +154,7 @@ class Writing(BaseModel):
 
 class NewDraft(BaseModel):
     chapter: int
-    document: Annotated[str, StringConstraints(max_length=300), AfterValidator(_one_line), StringConstraints(min_length=5)]
+    document: Annotated[str, StringConstraints(max_length=300), AfterValidator(_one_line), StringConstraints(min_length=2)]
     wish: Wish = ""
 
 
@@ -238,7 +239,7 @@ class _Material:
         for file in unread:
             if job.stop.is_set():
                 return False
-            job.current = f"Membaca data sitasi {file[1]}"
+            job.hand_to("file_manager", f"Membaca data sitasi {file[1]}")
             details = writing_agent.read_details(self.project_id, *file, list(self.papers.values()))
             with connect() as db:
                 if not _save_details(db, file, self.states[file], details):
@@ -296,8 +297,9 @@ def read_documents(project_id: int) -> None:
     def work(job: jobs.Job) -> None:
         writing_agent.load_model(job)
         material.read_all(job)
+        job.tab = "tulis"
 
-    jobs.start("writing", project_id, work)
+    jobs.start("writing", project_id, work, "Membaca data sitasi")
 
 
 @router.put("/documents")
@@ -324,6 +326,11 @@ def change_document(project_id: int, change: DocumentChange) -> Document:
 @router.post("/drafts", status_code=202)
 def write(project_id: int, new: NewDraft) -> None:
     """Draft one chapter. An earlier draft of it stays until the new one is finished."""
+    work, title = prepare_draft(project_id, new)
+    jobs.start("writing", project_id, work, title)
+
+
+def prepare_draft(project_id: int, new: NewDraft) -> tuple[Callable[[jobs.Job], None], str]:
     with connect() as db:
         load_project(db, project_id)
         template = templates._load(db, project_id, "current")
@@ -369,8 +376,12 @@ def write(project_id: int, new: NewDraft) -> None:
                 "INSERT INTO drafts (project_id, chapter, data) VALUES (?, ?, ?)", (project_id, key, "{}")
             ).lastrowid
             _save(db, draft_id, data, result["sources"], material)
+            row = db.execute("SELECT * FROM drafts WHERE id = ?", (draft_id,)).fetchone()
+            made = _draft(db, row, material)
+        job.notes.append(f"{made.sentences} kalimat, {made.open} belum terbukti")
+        job.tab = "tulis"
 
-    jobs.start("writing", project_id, work)
+    return work, f"Menyusun draf {chapter['title']}"
 
 
 def _require_material(material: _Material) -> None:
@@ -405,7 +416,7 @@ def rewrite(project_id: int, draft_id: int, position: int, request: Rewrite) -> 
         text = _text(data, sources)
         text.used = {point for sentence in others for point in writing_agent.points_of(sentence)}
         part = {**old, "open": False}
-        job.current = f"Merencanakan {old['title']}"
+        job.hand_to("writing", f"Merencanakan {old['title']}")
         plan = writing_agent._plan(data["document"], part, request.wish, [])
         blank = writing_agent.blank_section(part)
         new = writing_agent.write_section(
@@ -417,8 +428,9 @@ def rewrite(project_id: int, draft_id: int, position: int, request: Rewrite) -> 
             raise AppError(422, "Tidak ada sumber yang cocok dengan arahan ini. Bagian yang lama tidak diubah.")
         sections[position] = new
         _update(project_id, draft_id, data, text.sources, material)
+        job.tab = "tulis"
 
-    jobs.start("writing", project_id, work)
+    jobs.start("writing", project_id, work, f"Menulis ulang {sections[position]['title']}")
 
 
 @router.post("/drafts/{draft_id}/sentences/{sentence_id}", status_code=202)
@@ -449,15 +461,16 @@ def change_sentence(project_id: int, draft_id: int, sentence_id: int, change: Se
 
     def work(job: jobs.Job) -> None:
         writing_agent.load_model(job)
-        job.current = "Memeriksa kalimat"
+        job.hand_to("research", "Memeriksa kalimat")
         text = _text(data, sources)
         old = sentence
         if old["source"] and not material.allows(sources[old["source"] - 1]):
             old = {**old, "source": None, "quote": ""}
         paragraph[place] = writing_agent.recheck(old, text, material.library())
         _update(project_id, draft_id, data, text.sources, material)
+        job.tab = "tulis"
 
-    jobs.start("writing", project_id, work)
+    jobs.start("writing", project_id, work, "Memeriksa satu kalimat")
 
 
 @router.delete("/drafts/{draft_id}", status_code=204)
@@ -584,6 +597,16 @@ def _find(data: dict, sentence_id: int) -> tuple[dict, list[dict], int]:
                 if sentence["id"] == sentence_id:
                     return section, paragraph, place
     raise AppError(404, "Kalimat ini sudah tidak ada di draf.")
+
+
+def open_sentences(db: sqlite3.Connection, project_id: int) -> list[tuple[str, int]]:
+    """Per draft, how many sentences still need a source or a look."""
+    rows = _drafts(db, project_id)
+    if not rows:
+        return []
+    material = _Material(db, project_id)
+    drafts = [_draft(db, row, material) for row in rows]
+    return [(draft.title, draft.open) for draft in drafts if draft.open]
 
 
 def _draft(db: sqlite3.Connection, row: sqlite3.Row, material: _Material) -> Draft:

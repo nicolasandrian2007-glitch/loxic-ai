@@ -9,6 +9,7 @@ category, a cleaned folder name and a short reason, and nothing moves without ap
 import json
 import re
 import sqlite3
+from collections.abc import Callable
 from pathlib import PurePosixPath
 from typing import Literal, get_args
 
@@ -82,6 +83,11 @@ def target_of(base: str, category: str, topic: str, name: str) -> str:
 
 
 def propose(project_id: int, root: str, base: str) -> None:
+    work = prepare(project_id, root, base)
+    jobs.start("tidy", project_id, work, "Mengusulkan tempat untuk dokumen", verb="Mempelajari ")
+
+
+def prepare(project_id: int, root: str, base: str) -> Callable[[Job], None]:
     """Study the documents directly inside `base`, in the background. Subfolders are left
     alone: they are an order the user already made."""
     ai.require_ready(ai.CHAT_MODEL)
@@ -94,7 +100,7 @@ def propose(project_id: int, root: str, base: str) -> None:
         raise AppError(400, "Tidak ada dokumen yang bisa dirapikan langsung di folder ini.")
     if len(names) > MAX_FILES:
         raise AppError(400, f"Terlalu banyak file sekaligus. Batasnya {MAX_FILES} file.")
-    jobs.start("tidy", project_id, lambda job: _propose(project_id, root, base, names, job))
+    return lambda job: _propose(project_id, root, base, names, job)
 
 
 def _propose(project_id: int, root: str, base: str, names: list[str], job: Job) -> None:
@@ -126,6 +132,8 @@ def _propose(project_id: int, root: str, base: str, names: list[str], job: Job) 
                       *state))
         job.done += 1
 
+    job.notes.append(f"{len(items)} dokumen dipelajari, usulannya menunggu persetujuan Anda")
+    job.tab = "dokumen"
     with connect() as db:
         if db.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
             return

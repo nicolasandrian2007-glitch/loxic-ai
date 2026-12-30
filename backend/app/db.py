@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -136,6 +136,19 @@ CREATE TABLE IF NOT EXISTS draft_sources (
     data TEXT NOT NULL,
     PRIMARY KEY (draft_id, number)
 );
+-- What the agents did, for the Agent Office. steps is a JSON list.
+CREATE TABLE IF NOT EXISTS agent_tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    state TEXT NOT NULL,
+    note TEXT NOT NULL,
+    tab TEXT,
+    started REAL NOT NULL,
+    seconds REAL NOT NULL,
+    steps TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS agent_tasks_by_project ON agent_tasks(project_id);
 """
 
 

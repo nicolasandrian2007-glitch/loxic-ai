@@ -12,6 +12,10 @@ from .projects import load_project
 router = APIRouter(prefix="/api/projects/{project_id}/chat")
 
 
+# Without the question itself, so that clearing the conversation really removes it.
+TITLE = "Menjawab pertanyaan"
+
+
 class Question(BaseModel):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=1000)]
 
@@ -114,7 +118,7 @@ def ask(project_id: int, question: Question) -> None:
     with connect() as db:
         message_id = manager.add_question(db, project_id, question.text)
         # Inside the transaction: if another job is running, the question is not kept either.
-        jobs.start("chat", project_id, lambda job: manager.reply(project_id, message_id, question.text, job))
+        jobs.start("chat", project_id, lambda job: manager.reply(project_id, message_id, question.text, job), TITLE)
 
 
 @router.post("/prepare", status_code=202)

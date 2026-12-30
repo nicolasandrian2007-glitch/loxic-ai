@@ -14,13 +14,14 @@ import {
 import ChatPanel from "./ChatPanel";
 import DocumentView from "./DocumentView";
 import FileBrowser from "./FileBrowser";
+import OfficePanel from "./OfficePanel";
 import ResearchPanel from "./ResearchPanel";
 import SearchPanel from "./SearchPanel";
 import TemplatePanel from "./TemplatePanel";
 import WritingPanel from "./WritingPanel";
 import { button, primaryButton } from "./ui";
 
-const TABS = { dokumen: "Dokumen", tanya: "Tanya", sumber: "Sumber", template: "Template", tulis: "Tulis" } as const;
+const TABS = { kantor: "Agent Office", dokumen: "Dokumen", tanya: "Tanya", sumber: "Sumber", template: "Template", tulis: "Tulis" } as const;
 
 export default function ProjectView({ projectId }: { projectId: number }) {
   const [project, setProject] = useState<Project | null>(null);
@@ -121,6 +122,8 @@ export default function ProjectView({ projectId }: { projectId: number }) {
           </nav>
 
           {/* Mounted when opened, so it always starts from the current state. */}
+          {tab === "kantor" && <OfficePanel projectId={projectId} onShow={setTab} />}
+
           {tab === "tanya" && (
             <div hidden={found !== null}>
               <ChatPanel
