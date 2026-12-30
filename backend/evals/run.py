@@ -1,8 +1,10 @@
 """Measure the real local models on labelled documents. Needs Ollama running.
 
-    .venv/Scripts/python -m evals.run            both parts
+    .venv/Scripts/python -m evals.run            everything
     .venv/Scripts/python -m evals.run search     only the search model
-    .venv/Scripts/python -m evals.run sorting    only the chat model
+    .venv/Scripts/python -m evals.run sorting    only sorting files
+    .venv/Scripts/python -m evals.run chat       only questions and answers
+    .venv/Scripts/python -m evals.run review     only the check that catches wrong claims
 
 Uses its own temporary database. The documents are short and made up, so the numbers
 show whether a model or prompt change helps, not how real theses will do.
@@ -10,6 +12,7 @@ show whether a model or prompt change helps, not how real theses will do.
 
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -17,8 +20,8 @@ from pathlib import Path
 
 
 def main() -> None:
-    parts = sys.argv[1:] or ["search", "sorting"]
-    if not set(parts) <= {"search", "sorting"}:
+    parts = sys.argv[1:] or ["search", "sorting", "chat", "review"]
+    if not set(parts) <= {"search", "sorting", "chat", "review"}:
         sys.exit(__doc__)
     sys.stdout.reconfigure(encoding="utf-8")
     data = json.loads((Path(__file__).parent / "samples.json").read_text(encoding="utf-8"))
@@ -30,6 +33,10 @@ def main() -> None:
             measure_search(data, project)
         if "sorting" in parts:
             measure_sorting(data, project, folder)
+        if "chat" in parts:
+            measure_chat(data, project)
+        if "review" in parts:
+            measure_review(data)
 
 
 def prepare(data: dict, folder: Path) -> int:
@@ -95,6 +102,62 @@ def measure_sorting(data: dict, project: int, folder: Path) -> None:
         print(f"  {'ok  ' if ok else 'MISS'} {document['name']}: {item['category']} / {item['topic']} / "
               f"{item['relevance']} / {item['reason']}")
     print(f"sorting: {right}/{len(names)} right in {time.perf_counter() - began:.1f} s")
+
+
+def measure_chat(data: dict, project: int) -> None:
+    from app import chat, index, manager
+    from app.db import connect
+    from app.jobs import Job
+
+    def ask(text: str) -> chat.Message:
+        with connect() as db:
+            message = manager.add_question(db, project, text)
+        manager.reply(project, message, text, Job())
+        return chat.show(project).messages[-1]
+
+    index.update(project, Job())
+    right, flagged, statements, times = 0, 0, 0, []
+    for case in data["chat"]:
+        chat.clear(project)
+        if "after" in case:
+            ask(case["after"])
+        began = time.perf_counter()
+        answer = ask(case["ask"])
+        times.append(time.perf_counter() - began)
+        said = " ".join([answer.text, *(part.text for part in answer.statements)])
+        cited = [source.path for source in answer.sources]
+        kind = case.get("kind", "answer" if "source" in case else "text")
+        # A wrong answer that is marked as doubtful does not mislead the user.
+        doubted = bool(answer.statements) and all(part.problem for part in answer.statements)
+        ok = (answer.kind == kind or (kind == "not_found" and doubted)) and re.search(case.get("says", ""), said) is not None
+        ok = ok and ("source" not in case or case["source"] in cited)
+        right += ok
+        statements += len(answer.statements)
+        flagged += sum(part.problem is not None for part in answer.statements)
+        print(f"  {'ok  ' if ok else 'MISS'} {times[-1]:.1f} s {case['ask']}")
+        print(f"         {answer.kind} {cited}: {said[:300]!r}")
+        if kind != "not_found" and doubted:
+            print("         a right answer was doubted")
+        for part in answer.statements:
+            if part.problem:
+                print(f"         flagged ({part.problem}): {part.quote!r}")
+    print(f"chat: {right}/{len(data['chat'])} right, {flagged} of {statements} statements flagged, "
+          f"{sum(times) / len(times):.1f} s on average, slowest {max(times):.1f} s")
+
+
+def measure_review(data: dict) -> None:
+    from app import manager
+
+    texts = {document["name"]: document["text"] for document in data["documents"]}
+    caught, kept, wrong = 0, 0, sum(not case["supported"] for case in data["review"])
+    for case in data["review"]:
+        statement = {"text": case["claim"], "source": 1, "quote": "", "problem": None}
+        manager._review([statement], [{"path": case["source"], "text": texts[case["source"]]}])
+        ok = (statement["problem"] is None) == case["supported"]
+        caught += ok and not case["supported"]
+        kept += ok and case["supported"]
+        print(f"  {'ok  ' if ok else 'MISS'} {'right' if case['supported'] else 'wrong'} claim: {case['claim']}")
+    print(f"review: {caught}/{wrong} wrong claims caught, {kept}/{len(data['review']) - wrong} right claims kept")
 
 
 if __name__ == "__main__":

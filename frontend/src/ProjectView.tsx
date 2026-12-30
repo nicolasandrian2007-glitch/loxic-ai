@@ -7,19 +7,23 @@ import {
   DOC_TYPES,
   errorMessage,
   getProject,
+  type CitedPlace,
   type Folder,
   type Project,
-  type SearchResult,
 } from "./api";
+import ChatPanel from "./ChatPanel";
 import DocumentView from "./DocumentView";
 import FileBrowser from "./FileBrowser";
 import SearchPanel from "./SearchPanel";
 import { button, primaryButton } from "./ui";
 
+const TABS = { dokumen: "Dokumen", tanya: "Tanya" } as const;
+
 export default function ProjectView({ projectId }: { projectId: number }) {
   const [project, setProject] = useState<Project | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [found, setFound] = useState<SearchResult | null>(null);
+  const [found, setFound] = useState<CitedPlace | null>(null);
+  const [tab, setTab] = useState<keyof typeof TABS>("dokumen");
   // Counts file moves, because they make shown search results out of date.
   const [moves, setMoves] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -95,7 +99,36 @@ export default function ProjectView({ projectId }: { projectId: number }) {
             </button>
           </div>
 
-          <section className="mt-8">
+          <nav className="mt-6 flex gap-6 border-b border-line text-sm">
+            {(Object.keys(TABS) as (keyof typeof TABS)[]).map((name) => (
+              <button
+                key={name}
+                aria-current={tab === name ? "page" : undefined}
+                className={`-mb-px cursor-pointer border-b pb-2 ${tab === name ? "border-text" : "border-transparent text-muted hover:text-text"}`}
+                onClick={() => {
+                  setTab(name);
+                  setFound(null);
+                }}
+              >
+                {TABS[name]}
+              </button>
+            ))}
+          </nav>
+
+          {/* Mounted when opened, so it always starts from the current state. */}
+          {tab === "tanya" && (
+            <div hidden={found !== null}>
+              <ChatPanel
+                projectId={projectId}
+                folders={project.folders}
+                moves={moves}
+                onOpen={setFound}
+                onShowDocuments={() => setTab("dokumen")}
+              />
+            </div>
+          )}
+
+          <section className="mt-8" hidden={tab !== "dokumen"}>
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-medium">Folder yang diizinkan</h2>
               <button className={primaryButton} onClick={addFolder} disabled={busy}>
@@ -133,7 +166,7 @@ export default function ProjectView({ projectId }: { projectId: number }) {
 
           {/* Kept in place while a result is open, so closing it returns to the same results. */}
           {project.folders.length > 0 && (
-            <div hidden={found !== null}>
+            <div hidden={tab !== "dokumen" || found !== null}>
               <SearchPanel projectId={projectId} folders={project.folders} moves={moves} onOpen={setFound} />
               {selected && (
                 <FileBrowser

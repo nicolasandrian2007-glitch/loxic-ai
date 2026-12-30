@@ -9,8 +9,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | Done |
 | 4 | Local AI and search | Search documents by meaning with the internet off | Done |
 | 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | Done |
-| 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | Next |
-| 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | |
+| 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | Done |
+| 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | Next |
 | 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | |
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | |
 | 10 | Agent Office screen | Watch the agents work live | |
@@ -56,6 +56,18 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   into the right category. Real documents still have to be measured in Part 12.
 - **File Manager Agent** only sorts files directly in the open folder, because subfolders
   are an order the user already made. It never overwrites, and undo survives a crash.
+- **Manager Agent** (`backend/app/manager.py`) picks an action, then hands over to search
+  and answering. The model never talks freely: it writes statements that each name a source
+  and quote it. Code checks the quote and the numbers, and the model reviews each claim
+  against the text around its quote. What fails is shown as "Perlu dicek", never as fact.
+- **Answers use the project's documents only.** That is the "Local Sources Only" mode; the
+  other two modes need the Research Agent (Part 8).
+- **Chat also searches by keyword** (BM25), because meaning alone missed exact terms in a
+  34-page PDF. Files the model guesses only add to the search; files the user names limit it.
+- **Chat measured on 2026-12-30:** 24 of 26 sample questions right, about 5 s each, plus up
+  to a minute when the model must first load from the HDD. The review caught 13 of 14 wrong
+  claims and kept 12 of 12 right ones, but it was tuned on these claims.
+- **Summaries of long documents** read 10 passages spread over the file, and say so.
 - **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".

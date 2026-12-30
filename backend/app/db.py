@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,6 +52,25 @@ CREATE TABLE IF NOT EXISTS tidy_items (
     error TEXT
 );
 CREATE INDEX IF NOT EXISTS tidy_items_by_plan ON tidy_items(plan_id);
+CREATE TABLE IF NOT EXISTS chat_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    role TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    text TEXT NOT NULL,
+    statements TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chat_messages_by_project ON chat_messages(project_id);
+-- Separate from the message, so a citation can follow a file that the app moves.
+-- folder_id is no foreign key: an old answer stays readable after access is withdrawn.
+CREATE TABLE IF NOT EXISTS chat_sources (
+    message_id INTEGER NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
+    number INTEGER NOT NULL,
+    folder_id INTEGER NOT NULL,
+    path TEXT NOT NULL,
+    place TEXT NOT NULL,
+    PRIMARY KEY (message_id, number)
+);
 """
 
 

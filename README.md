@@ -11,16 +11,17 @@ Needs Windows, [Python 3.13](https://www.python.org/downloads/) and [Node.js](ht
 Double-click `start.bat`, or run `.\start.bat` in a terminal. The first run installs
 the packages, then the app opens at http://127.0.0.1:5173. Press Ctrl+C to stop.
 
-Search and tidying need [Ollama](https://ollama.com/download) and two models, about 4 GB
+Search, tidying and questions need [Ollama](https://ollama.com/download) and two models, about 4 GB
 together:
 
 ```powershell
 ollama pull qwen3-embedding:0.6b   # search
-ollama pull qwen3.5:4b             # tidying files
+ollama pull qwen3.5:4b             # tidying files and answering questions
 ```
 
 To keep models on another drive, set the user environment variable `OLLAMA_MODELS` to a
-folder there before installing Ollama. After the download, both work without internet.
+folder there before installing Ollama. After the download, everything works without internet.
+On a hard disk, loading the chat model takes up to a minute after a break.
 
 ## Layout
 

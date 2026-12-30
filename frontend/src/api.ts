@@ -45,18 +45,17 @@ export type IndexStatus = {
   files: number;
   notes: { path: string; note: string }[];
 };
-export type SearchResult = Place & {
+/** A passage's place in a file: what to cite, and where to open the viewer. */
+export type CitedPlace = Place & {
   folder_id: number;
   path: string;
-  text: string;
-  score: number;
-  changed: boolean;
   page: number | null;
   page_label: string | null;
   section: string | null;
   sheet_name: string | null;
   first_row: number | null;
 };
+export type SearchResult = CitedPlace & { text: string; score: number; changed: boolean };
 export type DocumentPage = {
   kind: "pdf" | "docx" | "csv" | "xlsx";
   blocks: Block[];
@@ -181,3 +180,30 @@ export const undoTidy = (projectId: number, planId: number, item_id: number | nu
   request<TidyPlan>("POST", `${tidy(projectId)}/${planId}/undo`, { item_id });
 export const discardTidy = (projectId: number, planId: number) =>
   request<void>("DELETE", `${tidy(projectId)}/${planId}`);
+
+export type ChatSource = CitedPlace & { number: number; available: boolean };
+export type ChatMessage = {
+  id: number;
+  role: "user" | "assistant";
+  kind: "text" | "answer" | "not_found" | "error";
+  text: string;
+  statements: { text: string; source: number; quote: string; problem: "quote" | "number" | "support" | null }[];
+  sources: ChatSource[];
+};
+export type Chat = {
+  ai: IndexStatus["ai"];
+  model: string;
+  running: boolean;
+  step: string;
+  error: string | null;
+  files: number;
+  messages: ChatMessage[];
+};
+
+const chat = (projectId: number) => `/projects/${projectId}/chat`;
+export const getChat = (projectId: number, signal?: AbortSignal) =>
+  request<Chat>("GET", chat(projectId), undefined, signal);
+export const askChat = (projectId: number, text: string) => request<void>("POST", chat(projectId), { text });
+export const prepareChat = (projectId: number) => request<void>("POST", `${chat(projectId)}/prepare`);
+export const stopChat = (projectId: number) => request<void>("DELETE", `${chat(projectId)}/current`);
+export const clearChat = (projectId: number) => request<void>("DELETE", chat(projectId));

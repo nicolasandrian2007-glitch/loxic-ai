@@ -164,3 +164,12 @@ def test_table_passages_repeat_the_header():
     assert len(passages) > 1 and all(p["text"].startswith("Lokasi | pH") for p in passages)
     second = passages[1]
     assert rows[second["place"]["first_row"] - 1][0] == second["text"].split("\n")[1].split(" | ")[0]
+
+
+def test_keyword_search_finds_exact_terms(client, project):
+    read_all(client, project)
+    found = index.keyword_search(project["id"], "oksigen terlarut di mana")
+    assert [(result["path"], result["page"]) for result in found] == [("jurnal/air.pdf", 2)]
+    assert index.keyword_search(project["id"], "resep rendang") == []
+    client.delete(f"/api/projects/{project['id']}/folders/{project['folders'][0]['id']}")
+    assert index.keyword_search(project["id"], "oksigen terlarut") == []

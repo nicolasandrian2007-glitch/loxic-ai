@@ -109,6 +109,7 @@ def delete_project(project_id: int) -> None:
     with connect() as db:
         load_project(db, project_id)
     jobs.stop("tidy", project_id)
+    jobs.stop("chat", project_id)
     index.forget_project(project_id)
 
 

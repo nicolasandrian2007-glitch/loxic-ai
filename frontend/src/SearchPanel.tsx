@@ -9,19 +9,9 @@ import {
   type IndexStatus,
   type SearchResult,
 } from "./api";
-import { button, field, primaryButton } from "./ui";
+import { button, field, placeOf, primaryButton } from "./ui";
 
 type Props = { projectId: number; folders: Folder[]; moves: number; onOpen: (result: SearchResult) => void };
-
-function placeOf(result: SearchResult): string {
-  if (result.page !== null) {
-    return `Halaman ${result.page}${result.page_label ? ` (tercetak: ${result.page_label})` : ""}`;
-  }
-  if (result.first_row !== null) {
-    return `${result.sheet_name ? `${result.sheet_name}, ` : ""}mulai baris ${result.first_row}`;
-  }
-  return result.section ?? "Bagian awal";
-}
 
 /** Read documents into the search index, and search them by meaning. */
 export default function SearchPanel({ projectId, folders, moves, onOpen }: Props) {

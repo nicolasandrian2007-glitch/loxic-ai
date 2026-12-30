@@ -4,8 +4,11 @@ SQLite remembers which files were read; Chroma holds the passages and their vect
 """
 
 import json
+import math
+import re
 import threading
 import uuid
+from collections import Counter
 from functools import lru_cache
 
 import chromadb
@@ -158,6 +161,7 @@ def rename_file(project_id: int, folder_id: int, old: str, new: str) -> None:
             db.execute(
                 "UPDATE OR REPLACE indexed_files SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old)
             )
+            db.execute("UPDATE chat_sources SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old))
 
 
 def forget_folder(project_id: int, folder_id: int) -> None:
@@ -179,17 +183,20 @@ def forget_project(project_id: int) -> None:
 # Searching
 
 
-def search(project_id: int, question: str, min_score: float = MIN_SCORE) -> list[dict]:
-    """The closest passages, best first. Only files that are still allowed and present."""
+def search(
+    project_id: int, question: str, min_score: float = MIN_SCORE, file: tuple[int, str] | None = None
+) -> list[dict]:
+    """The closest passages, best first. Only files that are still allowed and present.
+    `file` (folder id and path) limits the search to one file."""
     folders = _folders(project_id)
     ai.require_ready()
     passages = _passages(project_id)
-    if not folders or passages.count() == 0:
+    if not folders or (file and file[0] not in folders) or passages.count() == 0:
         return []
     answer = passages.query(
         query_embeddings=[ai.embed_question(question)],
         n_results=RESULTS,
-        where={"folder_id": {"$in": list(folders)}},
+        where={"$and": [{"folder_id": file[0]}, {"path": file[1]}]} if file else {"folder_id": {"$in": list(folders)}},
     )
     with connect() as db:
         rows = db.execute(
@@ -216,5 +223,63 @@ def search(project_id: int, question: str, min_score: float = MIN_SCORE) -> list
                 "changed": state != read_as.get(key),
                 **json.loads(data["place"]),
             }
+        )
+    return results
+
+
+def passages_of(project_id: int, folder_id: int, path: str) -> list[dict]:
+    """Everything the index holds of one file, in reading order."""
+    root = _folders(project_id).get(folder_id)
+    if root is None or not sandbox.exists(root, path):
+        return []
+    found = _passages(project_id).get(where={"$and": [{"folder_id": folder_id}, {"path": path}]})
+    passages = [
+        {"folder_id": folder_id, "path": path, "text": text, **json.loads(data["place"])}
+        for text, data in zip(found["documents"], found["metadatas"])
+    ]
+    return sorted(passages, key=lambda passage: (passage.get("sheet", 0), passage["start"]))
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold())
+
+
+def keyword_search(project_id: int, question: str) -> list[dict]:
+    """Passages that share the rarest words with the question (BM25), best first. Finds
+    exact terms and names, which the search by meaning can miss in long documents."""
+    folders = _folders(project_id)
+    if not folders:
+        return []
+    found = _passages(project_id).get(where={"folder_id": {"$in": list(folders)}})
+    counts = [Counter(_words(text)) for text in found["documents"]]
+    asked = set(_words(question))
+    spread = {word: sum(word in count for count in counts) for word in asked}
+    # Words that are nearly everywhere ("yang", "di") say nothing about the subject.
+    asked = {word for word in asked if 0 < spread[word] <= max(1, len(counts) / 4)}
+    if not asked:
+        return []
+    average = sum(count.total() for count in counts) / len(counts)
+    scored = []
+    for number, count in enumerate(counts):
+        shared = [word for word in asked if word in count]
+        if len(shared) < min(2, len(asked)):
+            continue
+        length = 0.25 + 0.75 * count.total() / average
+        score = sum(
+            math.log(1 + (len(counts) - spread[word] + 0.5) / (spread[word] + 0.5))
+            * count[word] * 2.2 / (count[word] + 1.2 * length)
+            for word in shared
+        )
+        scored.append((score, number))
+    results = []
+    for _, number in sorted(scored, reverse=True)[:RESULTS]:
+        data = found["metadatas"][number]
+        try:
+            sandbox.file_state(folders[data["folder_id"]], data["path"])
+        except (AppError, OSError):
+            continue  # Moved or deleted.
+        results.append(
+            {"folder_id": data["folder_id"], "path": data["path"], "text": found["documents"][number],
+             **json.loads(data["place"])}
         )
     return results
