@@ -1,13 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, StringConstraints
 
 from . import ai, index, jobs
 from .db import connect
 from .projects import load_project
 
-router = APIRouter(prefix="/api/projects/{project_id}")
+router = APIRouter(prefix="/api/projects/{project_id}", dependencies=[Depends(ai.in_project)])
 
 
 class FileNote(BaseModel):

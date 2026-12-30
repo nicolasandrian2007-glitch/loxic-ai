@@ -90,7 +90,7 @@ def propose(project_id: int, root: str, base: str) -> None:
 def prepare(project_id: int, root: str, base: str) -> Callable[[Job], None]:
     """Study the documents directly inside `base`, in the background. Subfolders are left
     alone: they are an order the user already made."""
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
     names = [
         entry["name"]
         for entry in sandbox.list_folder(root, base)
@@ -167,7 +167,7 @@ def _classify(project: dict, name: str, text: str, topics: list[str]) -> dict:
         "file_name": name,
         "document_text": text or "(could not be read)",
     }
-    answer = ai.ask_json(INSTRUCTIONS, json.dumps(question, ensure_ascii=False), ANSWER_FORMAT)
+    answer = ai.ask_json(INSTRUCTIONS, json.dumps(question, ensure_ascii=False), ANSWER_FORMAT, small=True)
     if answer.get("category") not in FOLDER_NAMES or answer.get("relevance") not in get_args(Relevance):
         raise AppError(502, "AI lokal memberi jawaban yang tidak sesuai. Coba lagi.")
     return answer

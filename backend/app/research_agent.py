@@ -372,7 +372,7 @@ def _checked(record: dict) -> dict:
 
 
 def require_ready() -> None:
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
     ai.require_ready(ai.SEARCH_MODEL)
 
 

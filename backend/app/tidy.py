@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from . import ai, file_manager, jobs, sandbox
@@ -8,7 +8,7 @@ from .db import connect
 from .file_manager import Category, Relevance
 from .projects import find_folder, load_project
 
-router = APIRouter(prefix="/api/projects/{project_id}/tidy")
+router = APIRouter(prefix="/api/projects/{project_id}/tidy", dependencies=[Depends(ai.in_project)])
 
 
 class Item(BaseModel):
@@ -68,7 +68,7 @@ def tidy_status(project_id: int) -> TidyStatus:
         load_project(db, project_id)
     job = jobs.get("tidy", project_id)
     return TidyStatus(
-        ai=ai.status(ai.CHAT_MODEL),
+        ai=ai.chat_status(),
         model=ai.CHAT_MODEL,
         running=job.running,
         total=job.total,

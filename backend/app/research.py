@@ -4,7 +4,7 @@ import sqlite3
 from collections.abc import Callable
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field, StringConstraints
 
 from . import ai, jobs, research_agent
@@ -12,7 +12,7 @@ from .db import connect
 from .errors import AppError
 from .projects import load_project
 
-router = APIRouter(prefix="/api/projects/{project_id}/research")
+router = APIRouter(prefix="/api/projects/{project_id}/research", dependencies=[Depends(ai.in_project)])
 
 Mode = Literal["lokal", "dasar", "gabungan"]
 Kind = Literal["jurnal", "prosiding", "buku", "skripsi", "pracetak", "lainnya"]
@@ -116,7 +116,7 @@ def show(project_id: int) -> Research:
     by_state = {state: [source for source in sources if source.state == state] for state in State.__args__}
     # Suitable sources first; the order of relevance stays the same within each half.
     by_state["found"].sort(key=lambda source: bool(source.issues))
-    chat = ai.status(ai.CHAT_MODEL)
+    chat = ai.chat_status()
     return Research(
         ai=chat if chat != "ready" else ai.status(ai.SEARCH_MODEL),
         model=ai.CHAT_MODEL if chat == "no_model" else ai.SEARCH_MODEL,

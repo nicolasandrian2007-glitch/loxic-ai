@@ -69,10 +69,10 @@ def review(statements: list[dict], sources: list[dict]) -> None:
         source = sources[statement["source"] - 1]
         text = _around(source["text"], statement["quote"])
         asked = f"SOURCE ({source['path']}):\n{text}\n\nCLAIM: {statement['text']}"
-        if ai.ask_json(REVIEW_INSTRUCTIONS, asked, REVIEW_FORMAT).get("verdict") == "supported":
+        if ai.ask_json(REVIEW_INSTRUCTIONS, asked, REVIEW_FORMAT, small=True).get("verdict") == "supported":
             continue
         try:
-            second = ai.ask_json(RECHECK_INSTRUCTIONS, asked, RECHECK_FORMAT, max_tokens=900)
+            second = ai.ask_json(RECHECK_INSTRUCTIONS, asked, RECHECK_FORMAT, max_tokens=900, small=True)
         except AppError as error:
             if error.status != 502:
                 raise

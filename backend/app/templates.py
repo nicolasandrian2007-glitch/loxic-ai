@@ -2,7 +2,7 @@ import json
 import sqlite3
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from . import ai, jobs, sandbox, template_agent, word_export
@@ -11,7 +11,7 @@ from .errors import AppError
 from .projects import DocType, find_folder, load_project
 from .readers.common import clean
 
-router = APIRouter(prefix="/api/projects/{project_id}/template")
+router = APIRouter(prefix="/api/projects/{project_id}/template", dependencies=[Depends(ai.in_project)])
 MAX_FILES = 1000
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
@@ -138,7 +138,7 @@ def show(project_id: int) -> TemplateStatus:
         template, imported = _load(db, project_id, "current"), _load(db, project_id, "imported")
         checked = _load_check(db, project_id, template)
     return TemplateStatus(
-        ai=ai.status(ai.CHAT_MODEL),
+        ai=ai.chat_status(),
         model=ai.CHAT_MODEL,
         running=running,
         step=step,
@@ -201,7 +201,7 @@ def import_template(project_id: int, request: Import) -> None:
         root = find_folder(db, project_id, request.folder_id)
     sandbox.resolve_inside(root, request.path)
     if request.kind == "guideline":
-        ai.require_ready(ai.CHAT_MODEL)
+        ai.require_chat()
     read = template_agent.from_guideline if request.kind == "guideline" else template_agent.from_example
 
     def work(job: jobs.Job) -> None:

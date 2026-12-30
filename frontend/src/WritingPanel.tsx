@@ -8,20 +8,22 @@ import {
   stopWriting,
   writeDraft,
   type CitedPlace,
+  type CloudChoice,
   type Writing,
 } from "./api";
 import DraftSources from "./DraftSources";
 import DraftView from "./DraftView";
-import { AiNotice, button, field, PageHead, primaryButton, Problem, Working } from "./ui";
+import { AiNotice, whereMade, button, field, PageHead, primaryButton, Problem, Working } from "./ui";
 
 type Props = {
   projectId: number;
+  cloud: CloudChoice | null;
   onOpen: (place: CitedPlace) => void;
   onShow: (tab: "dokumen" | "sumber" | "template") => void;
 };
 
 /** The Writing Agent: draft a chapter from the user's sources, and show what is not proven. */
-export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
+export default function WritingPanel({ projectId, cloud, onOpen, onShow }: Props) {
   const [writing, setWriting] = useState<Writing | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [document, setDocument] = useState<string | null>(null);
@@ -109,7 +111,7 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
   return (
     <section>
       <PageHead title="Tulis">
-        Draf disusun di komputer ini, hanya dari sumber yang Anda pilih. Kalimat yang belum terbukti ditandai. AI bisa
+        Draf disusun {whereMade(cloud)}, hanya dari sumber yang Anda pilih. Kalimat yang belum terbukti ditandai. AI bisa
         salah paham, jadi baca sumbernya dan tulis ulang dengan kata-kata Anda sendiri.
       </PageHead>
       <AiNotice ai={writing.ai} model={writing.model} />

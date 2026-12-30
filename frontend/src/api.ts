@@ -558,3 +558,58 @@ export function watchOffice(projectId: number, onChange: (office: Office) => voi
     socket?.close();
   };
 }
+
+/** Online AI services with a free plan. Facts checked on 2026-12-30; they change often. */
+export const AI_SERVICES = {
+  groq: {
+    name: "Groq",
+    site: "https://console.groq.com/keys",
+    free: "Paket gratis: sekitar 100 permintaan per hari untuk tiap model. Satu draf bab memakai sekitar 5.",
+    privacy: "Perjanjiannya melarang Groq memakai teks Anda untuk melatih AI. Teks bisa disimpan sampai 30 hari untuk mencari gangguan atau penyalahgunaan.",
+    trains: false,
+  },
+  openrouter: {
+    name: "OpenRouter",
+    site: "https://openrouter.ai/settings/keys",
+    free: "Model bertanda gratis: 50 permintaan per hari, atau 1.000 setelah membeli kredit US$10. Model lain dibayar dari kredit.",
+    privacy: "LOXIC.AI hanya memakai penyedia yang menyatakan tidak menyimpan dan tidak melatih AI dengan teks Anda. Karena itu, sebagian model gratis bisa menolak.",
+    trains: false,
+  },
+  gemini: {
+    name: "Google Gemini",
+    site: "https://aistudio.google.com/apikey",
+    free: "Beberapa model Flash gratis. Batas hariannya terlihat di Google AI Studio.",
+    privacy: "Pada paket gratis, Google memakai teks Anda untuk mengembangkan produknya, dan peninjau manusia bisa membacanya. Jangan pakai untuk data responden atau naskah yang rahasia.",
+    trains: true,
+  },
+} as const;
+export type AiService = keyof typeof AI_SERVICES;
+export type AiOverview = {
+  local: IndexStatus["ai"];
+  local_model: string;
+  keys: Partial<Record<AiService | "openalex", string>>;
+  usage: {
+    service: AiService;
+    model: string;
+    requests: number;
+    today: number;
+    tokens_in: number;
+    tokens_out: number;
+    cost: number | null;
+  }[];
+};
+export type CloudChoice = { service: AiService; model: string };
+export type CloudModel = { id: string; name: string; free: boolean; price_in: number | null; price_out: number | null };
+export type ProjectAi = { cloud: CloudChoice | null; keys: AiService[] };
+
+export const getAiOverview = (signal?: AbortSignal) => request<AiOverview>("GET", "/ai", undefined, signal);
+export const saveKey = (service: AiService | "openalex", key: string) =>
+  request<void>("PUT", `/ai/keys/${service}`, { key });
+export const deleteKey = (service: AiService | "openalex") => request<void>("DELETE", `/ai/keys/${service}`);
+export const listCloudModels = (service: AiService) => request<CloudModel[]>("GET", `/ai/services/${service}/models`);
+export const getProjectAi = (projectId: number, signal?: AbortSignal) =>
+  request<ProjectAi>("GET", `/projects/${projectId}/ai`, undefined, signal);
+/** Only call this after the user agreed that the project's text may be sent. */
+export const allowCloud = (projectId: number, choice: CloudChoice) =>
+  request<void>("PUT", `/projects/${projectId}/ai`, { ...choice, agreed: true });
+export const stopCloud = (projectId: number) => request<void>("DELETE", `/projects/${projectId}/ai`);

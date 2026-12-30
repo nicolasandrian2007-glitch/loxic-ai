@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -149,6 +149,28 @@ CREATE TABLE IF NOT EXISTS agent_tasks (
     steps TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS agent_tasks_by_project ON agent_tasks(project_id);
+-- Keys for online services. secret is encrypted by Windows, see vault.py.
+CREATE TABLE IF NOT EXISTS api_keys (
+    service TEXT PRIMARY KEY,
+    secret BLOB NOT NULL,
+    ending TEXT NOT NULL
+);
+-- Only projects listed here may send text to a cloud model.
+CREATE TABLE IF NOT EXISTS cloud_projects (
+    project_id INTEGER PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    service TEXT NOT NULL,
+    data TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cloud_usage (
+    day TEXT NOT NULL,
+    service TEXT NOT NULL,
+    model TEXT NOT NULL,
+    requests INTEGER NOT NULL,
+    tokens_in INTEGER NOT NULL,
+    tokens_out INTEGER NOT NULL,
+    cost REAL,
+    PRIMARY KEY (day, service, model)
+);
 """
 
 

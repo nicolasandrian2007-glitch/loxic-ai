@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CitedPlace, IndexStatus } from "./api";
+import { AI_SERVICES, type CitedPlace, type CloudChoice, type IndexStatus } from "./api";
 
 export const button = "btn";
 export const primaryButton = "btn btn-primary";
@@ -56,6 +56,9 @@ export function Working({ children, onStop }: { children: ReactNode; onStop: () 
     </div>
   );
 }
+
+export const whereMade = (cloud: CloudChoice | null) =>
+  cloud ? `dengan bantuan ${AI_SERVICES[cloud.service].name} di internet` : "di komputer ini";
 
 /** The page, row or heading to cite. */
 export function placeOf(place: CitedPlace): string {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FolderOpen, Library, ListTree, MessageSquareText, PenLine, Trash2, UsersRound } from "lucide-react";
+import { Cpu, FolderOpen, Library, ListTree, MessageSquareText, PenLine, Trash2, UsersRound } from "lucide-react";
 import {
   allowFolder,
   chooseFolder,
@@ -8,14 +8,18 @@ import {
   DOC_TYPES,
   errorMessage,
   getProject,
+  getProjectAi,
+  AI_SERVICES,
   type CitedPlace,
   type Folder,
   type Project,
+  type ProjectAi,
 } from "./api";
 import ChatPanel from "./ChatPanel";
 import DocumentView from "./DocumentView";
 import FileBrowser from "./FileBrowser";
 import OfficePanel from "./OfficePanel";
+import ProjectAiPanel from "./ProjectAiPanel";
 import ResearchPanel from "./ResearchPanel";
 import SearchPanel from "./SearchPanel";
 import TemplatePanel from "./TemplatePanel";
@@ -31,10 +35,12 @@ const TABS = {
   sumber: { label: "Sumber", icon: Library },
   template: { label: "Template", icon: ListTree },
   tulis: { label: "Tulis", icon: PenLine },
+  ai: { label: "AI proyek ini", icon: Cpu },
 } as const;
 
 export default function ProjectView({ projectId, connection }: { projectId: number; connection: Connection }) {
   const [project, setProject] = useState<Project | null>(null);
+  const [ai, setAi] = useState<ProjectAi | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [found, setFound] = useState<CitedPlace | null>(null);
   const [tab, setTab] = useState<keyof typeof TABS>("dokumen");
@@ -48,6 +54,9 @@ export default function ProjectView({ projectId, connection }: { projectId: numb
     const controller = new AbortController();
     getProject(projectId, controller.signal)
       .then(setProject)
+      .catch((e) => controller.signal.aborted || setError(errorMessage(e)));
+    getProjectAi(projectId, controller.signal)
+      .then(setAi)
       .catch((e) => controller.signal.aborted || setError(errorMessage(e)));
     return () => controller.abort();
   }, [projectId]);
@@ -97,6 +106,8 @@ export default function ProjectView({ projectId, connection }: { projectId: numb
       <div className="mt-4 px-3 lg:mt-6">
         <p className="line-clamp-3 font-medium break-words">{project.name}</p>
         <p className="mt-1 text-sm text-muted">{DOC_TYPES[project.doc_type]}</p>
+        {/* Always in sight, because text leaves this computer. */}
+        {ai?.cloud && <p className="mt-1 text-sm text-bad">AI online: {AI_SERVICES[ai.cloud.service].name}</p>}
       </div>
       <nav aria-label="Proyek" className="mt-3 flex gap-1 overflow-x-auto lg:flex-col">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((name) => (
@@ -133,10 +144,15 @@ export default function ProjectView({ projectId, connection }: { projectId: numb
                 projectId={projectId}
                 folders={project.folders}
                 moves={moves}
+                cloud={ai?.cloud ?? null}
                 onOpen={setFound}
                 onShowDocuments={() => setTab("dokumen")}
               />
             </div>
+          )}
+
+          {tab === "ai" && ai && (
+            <ProjectAiPanel projectId={projectId} ai={ai} onChanged={() => getProjectAi(projectId).then(setAi)} />
           )}
 
           {tab === "sumber" && <ResearchPanel projectId={projectId} />}
@@ -149,7 +165,7 @@ export default function ProjectView({ projectId, connection }: { projectId: numb
 
           {tab === "tulis" && (
             <div hidden={found !== null}>
-              <WritingPanel projectId={projectId} onOpen={setFound} onShow={setTab} />
+              <WritingPanel projectId={projectId} cloud={ai?.cloud ?? null} onOpen={setFound} onShow={setTab} />
             </div>
           )}
 

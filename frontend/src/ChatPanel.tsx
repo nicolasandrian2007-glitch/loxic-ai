@@ -9,9 +9,10 @@ import {
   type Chat,
   type ChatMessage,
   type ChatSource,
+  type CloudChoice,
   type Folder,
 } from "./api";
-import { AiNotice, button, field, PageHead, placeOf, primaryButton, Problem, quietButton, Working } from "./ui";
+import { AiNotice, whereMade, button, field, PageHead, placeOf, primaryButton, Problem, quietButton, Working } from "./ui";
 
 const PROBLEMS = {
   quote: "Perlu dicek: kutipannya tidak ditemukan di sumber ini.",
@@ -23,12 +24,13 @@ type Props = {
   projectId: number;
   folders: Folder[];
   moves: number;
+  cloud: CloudChoice | null;
   onOpen: (source: ChatSource) => void;
   onShowDocuments: () => void;
 };
 
 /** Ask the Manager Agent about the project's documents. */
-export default function ChatPanel({ projectId, folders, moves, onOpen, onShowDocuments }: Props) {
+export default function ChatPanel({ projectId, folders, moves, cloud, onOpen, onShowDocuments }: Props) {
   const [chat, setChat] = useState<Chat | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -107,7 +109,7 @@ export default function ChatPanel({ projectId, folders, moves, onOpen, onShowDoc
           )
         }
       >
-        Jawaban hanya diambil dari dokumen di proyek ini dan disusun di komputer ini. AI bisa salah paham, jadi buka
+        Jawaban hanya diambil dari dokumen di proyek ini dan disusun {whereMade(cloud)}. AI bisa salah paham, jadi buka
         sumbernya sebelum Anda mengutip.
       </PageHead>
 

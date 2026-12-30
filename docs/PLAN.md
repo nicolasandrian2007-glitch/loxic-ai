@@ -14,8 +14,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Done |
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Done |
 | 10 | Agent Office screen | Watch the agents work live | Done |
-| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Next |
-| 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
+| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Done, but not yet tried with a real key |
+| 12 | Testing and installer | Measure the KPIs and install it as a Windows app | Next |
 
 **UI redesign:** done after Part 10 with the `unslop` skill. Neutral greys carry the interface;
 the green highlighter means "proven" or "an agent is at work", and the red pen "not proven" or
@@ -85,8 +85,8 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   prompt change on the same drafts. Three published theses (all partial files) were read
   right after fixes; no complete thesis has been tried. Six real guidelines imported in
   10 to 45 s; most need a few corrections by the user.
-- **Research Agent:** `catalogs.py` is the only code that uses the internet. It sends search
-  words, DOIs and references the user typed, never text from documents, and no key or email.
+- **Research Agent:** `catalogs.py` is, besides `cloud.py`, the only code that uses the internet. It sends search
+  words, DOIs and references the user typed, never text from documents, and no email.
   A project starts in "Hanya dokumen lokal", where nothing goes online.
 - **The model only writes search words.** Every paper is an entry from Crossref, OpenAlex or
   DOAJ, ranked on this computer and compared with the DOI registry (Crossref, else doi.org).
@@ -96,7 +96,7 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   problem: only after confirming each objection, which is stored. A DOI that belongs to
   another paper can never be approved.
 - **OpenAlex gives about 100 free searches a day** per internet connection without a key, and a
-  search uses three. A free key raises that tenfold: an option for Part 11.
+  search uses three. A free key, saved under "Model AI", raises that tenfold.
 - **The three source modes:** "Lokal" never uses the internet or papers from it. "Dasar" only
   adds approved papers to a section when fewer than 3 documents discuss it. "Gabungan" mixes both.
 - **Research measured on 2026-12-30:** three topics gave 20 fitting papers each, in about 30 s
@@ -127,6 +127,20 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   because the browser's usual protection does not cover WebSockets.
 - **`jobs.py` records every step** with the agent that does it. The last 50 tasks per project are kept.
   Questions asked in the chat are stored there without their text.
+- **Cloud AI is off per project** (`ai.py` decides, `cloud.py` sends). The server only accepts a choice
+  together with the user's consent, looks the permission up again before every question, and uses only
+  the local AI when no project is known. Deleting a key also withdraws the permission of its projects.
+- **Services:** Groq (its agreement forbids training on the text; about 100 free requests a day), OpenRouter
+  (told to use only providers that do not keep the text) and Gemini (its free plan does train on the
+  text, and the screen says so in red). Mistral has no free API any more and Cerebras only a trial, so
+  both were left out. Checked on 2026-12-30.
+- **Keys** are encrypted with Windows DPAPI (`vault.py`), and the interface only gets the last 4 characters.
+- **Many small questions stay local** (one per file or sentence) when Ollama is ready. A draft of Bab 2
+  then needs about 5 cloud requests of at most 2,500 tokens each, which fits the free plans.
+- **Falling back:** a limit per minute is waited for. When a key, balance or daily limit is the problem, the
+  rest of the job uses the local AI, and the history says so.
+- **Search always stays local**, because an index made by one model cannot be searched by another.
+- **Costs** of Groq and Gemini are estimates from a price list in the code; OpenRouter reports its own.
 - **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".

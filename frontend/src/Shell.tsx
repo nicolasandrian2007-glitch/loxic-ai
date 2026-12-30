@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Files, type LucideIcon } from "lucide-react";
+import { Cpu, Files, type LucideIcon } from "lucide-react";
 import type { Connection } from "./useHealth";
 
 const STATUS = {
@@ -33,7 +33,7 @@ export function NavItem(props: { icon: LucideIcon; label: string; active: boolea
   );
 }
 
-type Props = { connection: Connection; page: "projects" | "project"; nav?: ReactNode; wide?: boolean; children: ReactNode };
+type Props = { connection: Connection; page: "projects" | "ai" | "project"; nav?: ReactNode; wide?: boolean; children: ReactNode };
 
 /** The frame around every page: where you are on the left, the work on the right. */
 export default function Shell({ connection, page, nav, wide = false, children }: Props) {
@@ -48,6 +48,7 @@ export default function Shell({ connection, page, nav, wide = false, children }:
         </div>
         <nav aria-label="Aplikasi" className="mt-4 flex gap-1 overflow-x-auto lg:flex-col">
           <NavItem icon={Files} label="Semua proyek" href="#/" active={page === "projects"} />
+          <NavItem icon={Cpu} label="Model AI" href="#/ai" active={page === "ai"} />
         </nav>
         {nav}
         <p role="status" className="mt-4 flex items-center gap-3 px-3 text-sm text-muted lg:mt-auto lg:pt-6">

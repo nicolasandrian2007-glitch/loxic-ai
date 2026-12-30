@@ -161,7 +161,7 @@ def read_details(project_id: int, folder_id: int, path: str, papers: list[dict])
         "required": ["kind", "title", "authors", "year"],
     }
     asked = json.dumps({"file": name, "start_of_document": text}, ensure_ascii=False)
-    answer = ai.ask_json(DETAILS_INSTRUCTIONS, asked, answer_format, max_tokens=700)
+    answer = ai.ask_json(DETAILS_INSTRUCTIONS, asked, answer_format, max_tokens=700, small=True)
     inside = claims.plain_words(f"{text} {name.rsplit('.', 1)[0].replace('_', ' ')}")
     title = " ".join(answer.get("title", "").split())
     authors = [" ".join(author.split()) for author in answer.get("authors", [])]
@@ -563,7 +563,7 @@ def _find_proof(claim: str, sources: list[dict]) -> dict | None:
         },
         "required": ["source", "quote"],
     }
-    answer = ai.ask_json(FIND_INSTRUCTIONS, json.dumps(asked, ensure_ascii=False), answer_format)
+    answer = ai.ask_json(FIND_INSTRUCTIONS, json.dumps(asked, ensure_ascii=False), answer_format, small=True)
     if not answer.get("source"):
         return None
     checked = claims.check_statement({**answer, "text": claim}, sources)
@@ -572,7 +572,7 @@ def _find_proof(claim: str, sources: list[dict]) -> dict | None:
 
 
 def require_ready() -> None:
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
     ai.require_ready(ai.SEARCH_MODEL)
 
 

@@ -15,7 +15,7 @@ def answers(monkeypatch, fake_ai):  # noqa: F811
     """What the model says about each file name."""
     found = {}
 
-    def answer(_instructions, question, _format):
+    def answer(_instructions, question, _format, **_):
         name = next(name for name in found if f'"{name}"' in question)
         category, topic = found[name]
         return {"category": category, "topic": topic, "relevance": "relevan", "reason": "Alasan."}

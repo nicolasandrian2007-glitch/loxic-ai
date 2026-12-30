@@ -5,6 +5,9 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener("hashchange", onChange);
 }
 
+/** Whether the page about AI models is open. */
+export const useAiPage = () => useSyncExternalStore(subscribe, () => window.location.hash === "#/ai");
+
 /** The open project's id from "#/projects/3", or null on the project list. */
 export function useProjectId(): number | null {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);

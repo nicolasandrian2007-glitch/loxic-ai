@@ -1,7 +1,7 @@
 import json
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends
 from pydantic import BaseModel, StringConstraints
 
 from . import ai, jobs, manager
@@ -9,7 +9,7 @@ from .db import connect
 from .errors import AppError
 from .projects import load_project
 
-router = APIRouter(prefix="/api/projects/{project_id}/chat")
+router = APIRouter(prefix="/api/projects/{project_id}/chat", dependencies=[Depends(ai.in_project)])
 
 
 # Without the question itself, so that clearing the conversation really removes it.
@@ -89,7 +89,7 @@ def show(project_id: int) -> Chat:
             )
         rows = db.execute("SELECT * FROM chat_messages WHERE project_id = ? ORDER BY id", (project_id,)).fetchall()
     return Chat(
-        ai=ai.status(ai.CHAT_MODEL),
+        ai=ai.chat_status(),
         model=ai.CHAT_MODEL,
         running=running,
         step=step,
@@ -114,7 +114,7 @@ def ask(project_id: int, question: Question) -> None:
     """Hand a message to the Manager Agent, which answers in the background."""
     with connect() as db:
         load_project(db, project_id)
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
     with connect() as db:
         message_id = manager.add_question(db, project_id, question.text)
         # Inside the transaction: if another job is running, the question is not kept either.
@@ -131,7 +131,7 @@ def prepare(project_id: int, background: BackgroundTasks) -> None:
 
 def _load_quietly() -> None:
     try:
-        if ai.status(ai.CHAT_MODEL) == "ready" and not ai.chat_is_loaded():
+        if ai.chat_status() == "ready" and not ai.chat_is_loaded():
             ai.load_chat()
     except AppError:
         pass  # Asking a question will report the problem.

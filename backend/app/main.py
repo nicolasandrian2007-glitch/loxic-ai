@@ -7,6 +7,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from .ai_settings import router as ai_router
 from .chat import router as chat_router
 from .config import APP_ORIGINS
 from .errors import AppError
@@ -18,7 +19,7 @@ from .templates import router as template_router
 from .tidy import router as tidy_router
 from .writing import router as writing_router
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 
 app = FastAPI(title="LOXIC.AI", version=VERSION)
 app.include_router(projects_router)
@@ -29,6 +30,7 @@ app.include_router(template_router)
 app.include_router(research_router)
 app.include_router(writing_router)
 app.include_router(office_router)
+app.include_router(ai_router)
 
 
 @app.middleware("http")

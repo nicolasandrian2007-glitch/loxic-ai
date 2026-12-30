@@ -1,7 +1,8 @@
-"""Open catalogues of academic papers: the only code that uses the internet.
+"""Open catalogues of academic papers. Besides cloud.py the only code that uses the internet.
 
 It sends search words, DOIs and references the user typed. Never pass it text from the
-user's documents. No key, name or email address is sent either.
+user's documents. No name or email address is sent either, and only OpenAlex gets a key,
+if the user saved one: it allows ten times as many searches a day.
 """
 
 import html
@@ -12,6 +13,7 @@ from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 
+from . import vault
 from .errors import AppError
 
 NAMES = {"crossref": "Crossref", "openalex": "OpenAlex", "doaj": "DOAJ", "doi": "doi.org"}
@@ -73,8 +75,8 @@ def _request(name: str, url: str, params: dict | None = None, headers: dict | No
     raise Unavailable(name, used_up)
 
 
-def _json(name: str, path: str, params: dict | None = None) -> dict:
-    answer = _request(name, f"https://{_HOSTS[name]}{path}", params)
+def _json(name: str, path: str, params: dict | None = None, headers: dict | None = None) -> dict:
+    answer = _request(name, f"https://{_HOSTS[name]}{path}", params, headers)
     try:
         data = answer.json()
     except ValueError:
@@ -82,6 +84,24 @@ def _json(name: str, path: str, params: dict | None = None) -> dict:
     if answer.status_code != 200 or not isinstance(data, dict):
         raise Unavailable(name)
     return data
+
+
+def _openalex_key(key: str | None = None) -> dict | None:
+    # In a header, so that it never ends up in an address or a log.
+    key = key or vault.key_of("openalex")
+    return {"Authorization": f"Bearer {key}"} if key else None
+
+
+def check_key(key: str) -> None:
+    """Raises an error for the user unless OpenAlex accepts this key."""
+    try:
+        answer = httpx.get("https://api.openalex.org/rate-limit", headers=_openalex_key(key), timeout=20)
+    except httpx.HTTPError:
+        raise AppError(503, "OpenAlex tidak bisa dihubungi. Periksa internet Anda, lalu coba lagi.") from None
+    if answer.status_code in (400, 401, 403):
+        raise AppError(422, "OpenAlex menolak kunci ini. Periksa lagi, atau buat kunci baru.")
+    if answer.status_code != 200:
+        raise AppError(503, "OpenAlex sedang terganggu. Coba lagi nanti.")
 
 
 # Searching
@@ -96,7 +116,7 @@ def search(name: str, query: str, count: int = 20) -> list[dict]:
         items = _json(name, "/works", {"query.bibliographic": words, "rows": count})["message"]["items"]
         return _all(from_crossref, items)
     if name == "openalex":
-        return _all(from_openalex, _json(name, "/works", {"search": words, "per-page": count})["results"])
+        return _all(from_openalex, _json(name, "/works", {"search": words, "per-page": count}, _openalex_key())["results"])
     return _all(
         from_doaj, _json(name, f"/api/search/articles/{quote(words, safe='')}", {"pageSize": count})["results"]
     )

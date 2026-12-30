@@ -12,7 +12,7 @@ import sqlite3
 from pathlib import PurePosixPath
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, WebSocket
+from fastapi import APIRouter, Depends, WebSocket
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, StringConstraints
 
@@ -23,7 +23,7 @@ from .errors import AppError
 from .outline import normalise
 from .projects import load_project
 
-router = APIRouter(prefix="/api/projects/{project_id}/office")
+router = APIRouter(prefix="/api/projects/{project_id}/office", dependencies=[Depends(ai.in_project)])
 
 Agent = Literal["manager", "file_manager", "template", "research", "writing"]
 AGENTS: tuple[Agent, ...] = Agent.__args__

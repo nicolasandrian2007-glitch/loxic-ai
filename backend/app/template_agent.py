@@ -105,7 +105,7 @@ def from_example(root: str, path: str, job: Job) -> dict:
 
 def from_guideline(root: str, path: str, job: Job) -> dict:
     """Have the model read the part of a guideline that lists the required sections."""
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
     job.current = "Membaca pedoman"
     part = _read(root, path)
     window = _richest_part("\n".join(_texts(part)))
@@ -411,7 +411,7 @@ def compare(sections: list[dict], headings: list[Heading], job: Job | None = Non
         if job:
             job.current = "Membandingkan judul yang berbeda nama"
         try:
-            ai.require_ready(ai.CHAT_MODEL)
+            ai.require_chat()
             guessed = _match_by_meaning(sections, headings, parents, unmatched, free)
             matches |= guessed
             by_ai = set(guessed)
@@ -582,7 +582,7 @@ def suggest(template: dict, position: int) -> list[str]:
     """Subsection titles that fit the topic. The user decides which ones to use."""
     if not template["title"]:
         raise AppError(400, "Isi judul dokumen dahulu, supaya sarannya sesuai topik.")
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
     section = template["sections"][position]
     present = [item["title"] for item in template["sections"]]
     question = json.dumps(

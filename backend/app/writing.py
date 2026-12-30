@@ -4,7 +4,7 @@ import sqlite3
 from collections.abc import Callable
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from . import ai, citations, jobs, research, templates, word_export, writing_agent
@@ -15,7 +15,7 @@ from .outline import normalise
 from .projects import find_folder, load_project
 from .readers.common import clean
 
-router = APIRouter(prefix="/api/projects/{project_id}/writing")
+router = APIRouter(prefix="/api/projects/{project_id}/writing", dependencies=[Depends(ai.in_project)])
 
 Style = Literal["apa", "ieee"]
 Problem = Literal["quote", "number", "support", "no_source", "unchecked", "withdrawn"]
@@ -183,7 +183,7 @@ def show(project_id: int) -> Writing:
         drafts = [_draft(db, row, material) for row in _drafts(db, project_id)]
         made = {row["chapter"]: row["id"] for row in _drafts(db, project_id)}
     chapters = writing_agent.chapters(template.model_dump()["sections"]) if template else []
-    chat = ai.status(ai.CHAT_MODEL)
+    chat = ai.chat_status()
     return Writing(
         ai=chat if chat != "ready" else ai.status(ai.SEARCH_MODEL),
         model=ai.CHAT_MODEL if chat == "no_model" else ai.SEARCH_MODEL,
@@ -297,7 +297,7 @@ def read_documents(project_id: int) -> None:
     with connect() as db:
         load_project(db, project_id)
         material = _Material(db, project_id)
-    ai.require_ready(ai.CHAT_MODEL)
+    ai.require_chat()
 
     def work(job: jobs.Job) -> None:
         writing_agent.load_model(job)

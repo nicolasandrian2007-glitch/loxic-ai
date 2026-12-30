@@ -22,6 +22,12 @@ ollama pull qwen3.5:4b             # tidying files, questions, guidelines, draft
 To keep models on another drive, set the user environment variable `OLLAMA_MODELS` to a
 folder there before installing Ollama. After the download, everything works without internet,
 except finding papers and checking references, which use Crossref, OpenAlex and DOAJ.
+
+**Online AI is optional and off.** Under "Model AI" you can save a key for Groq, OpenRouter or Google
+Gemini, which all have free plans. Each project then needs its own permission before parts of its
+documents are sent. Keys are encrypted by Windows and never leave this computer, except to the
+service they belong to.
+
 On a hard disk, loading the chat model takes up to a minute after a break.
 
 ## Layout

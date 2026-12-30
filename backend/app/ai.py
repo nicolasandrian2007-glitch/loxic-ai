@@ -1,11 +1,15 @@
-"""Local AI through Ollama. Other code only calls these functions, so another engine
-or a cloud model (Part 11) can take Ollama's place without changes elsewhere."""
+"""The AI that all agents use: Ollama on this computer, or a cloud model if the user turned
+that on for the project. This is the only place that decides between the two."""
 
 import json
+import threading
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from typing import Literal
 
 import httpx
 
+from . import cloud
 from .errors import AppError
 
 # Fixed on purpose: document text goes to this address, so it must be this computer.
@@ -20,6 +24,47 @@ KEEP_LOADED = "10m"
 CONTEXT = 12288
 
 Status = Literal["ready", "no_ollama", "no_model"]
+
+
+@dataclass
+class _Work:
+    """What is being done now, and for which project."""
+
+    project_id: int
+    stop: threading.Event = field(default_factory=threading.Event)
+    # What the user should hear afterwards about where the AI ran.
+    notes: list[str] = field(default_factory=list)
+    # The cloud failed in a way that will not pass soon, so the rest is done here.
+    given_up: bool = False
+
+
+# Empty means: no project, so only this computer. Forgetting to set it can never send anything.
+_work: ContextVar[_Work | None] = ContextVar("work", default=None)
+
+
+async def in_project(project_id: int) -> None:
+    """For the routes of a project. Async, because only then the route itself sees the value."""
+    _work.set(_Work(project_id))
+
+
+def begin(project_id: int, stop: threading.Event, notes: list[str]) -> None:
+    """For a background job, at the start of its own thread."""
+    _work.set(_Work(project_id, stop, notes))
+
+
+def _cloud() -> cloud.Choice | None:
+    """Asked again for every question, so turning the cloud off works at once."""
+    work = _work.get()
+    return None if work is None or work.given_up else cloud.choice_of(work.project_id)
+
+
+def chat_status() -> Status:
+    return "ready" if _cloud() else status(CHAT_MODEL)
+
+
+def require_chat() -> None:
+    if not _cloud():
+        require_ready(CHAT_MODEL)
 
 
 def _client(timeout: float) -> httpx.Client:
@@ -46,6 +91,8 @@ def require_ready(model: str = SEARCH_MODEL) -> None:
 
 def chat_is_loaded() -> bool:
     """Loading the chat model from a hard disk can take a minute."""
+    if _cloud():
+        return True  # Nothing to wait for.
     try:
         with _client(3) as client:
             loaded = client.get("/api/ps").raise_for_status().json()["models"]
@@ -69,8 +116,36 @@ def embed_question(question: str) -> list[float]:
     return _embed([f"Instruct: {task}\nQuery:{question}"])[0]
 
 
-def ask_json(instructions: str, question: str, answer_format: dict, max_tokens: int = 400) -> dict:
-    """Ask the chat model for an answer that follows a JSON schema."""
+def ask_json(
+    instructions: str, question: str, answer_format: dict, max_tokens: int = 400, small: bool = False
+) -> dict:
+    """Ask the chat model for an answer that follows a JSON schema.
+
+    `small` marks simple questions that come in large numbers, one per file or sentence. They
+    stay on this computer when it can answer them: free cloud plans allow few questions a day.
+    """
+    choice = _cloud()
+    if choice is None or (small and status(CHAT_MODEL) == "ready"):
+        return _ask_local(instructions, question, answer_format, max_tokens)
+    work = _work.get()
+    try:
+        answer = cloud.ask_json(choice, instructions, question, answer_format, max_tokens, work.stop.wait)
+    except cloud.Failed as problem:
+        work.given_up = problem.lasting
+        if status(CHAT_MODEL) != "ready":
+            raise AppError(503, f"{choice.name} gagal: {problem.reason}. AI lokal juga belum siap di komputer ini.") from None
+        _tell(work, f"{choice.name} gagal ({problem.reason}), jadi dilanjutkan dengan AI lokal")
+        return _ask_local(instructions, question, answer_format, max_tokens)
+    _tell(work, f"Dibantu {choice.name}, model {choice.model}")
+    return answer
+
+
+def _tell(work: _Work, note: str) -> None:
+    if note not in work.notes:
+        work.notes.append(note)
+
+
+def _ask_local(instructions: str, question: str, answer_format: dict, max_tokens: int) -> dict:
     body = {
         "model": CHAT_MODEL,
         "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": question}],

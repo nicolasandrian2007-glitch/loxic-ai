@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+from . import ai
 from .db import connect
 from .errors import AppError
 
@@ -107,6 +108,7 @@ def stop(kind: str, project_id: int) -> None:
 
 
 def _run(project_id: int, job: Job, work: Callable[[Job], None]) -> None:
+    ai.begin(project_id, job.stop, job.notes)
     try:
         work(job)
     except AppError as error:
