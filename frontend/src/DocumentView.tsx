@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
-import { errorMessage, openDocument, type Block, type DocumentPage } from "./api";
+import { errorMessage, openDocument, type Block, type DocumentPage, type Place } from "./api";
 import { button, field } from "./ui";
 
 const UNITS = { pdf: "Halaman", docx: "Paragraf", csv: "Baris", xlsx: "Baris" } as const;
 
-type Props = { projectId: number; folderId: number; path: string; name: string; onClose: () => void };
+type Props = {
+  projectId: number;
+  folderId: number;
+  path: string;
+  name: string;
+  from?: Place;
+  onClose: () => void;
+};
 
 /** The text LOXIC.AI reads from a file, one screenful at a time. */
-export default function DocumentView({ projectId, folderId, path, name, onClose }: Props) {
-  const [place, setPlace] = useState({ start: 0, sheet: 0 });
+export default function DocumentView({ projectId, folderId, path, name, from, onClose }: Props) {
+  const [place, setPlace] = useState<Place>(from ?? { start: 0, sheet: 0 });
   const [page, setPage] = useState<DocumentPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

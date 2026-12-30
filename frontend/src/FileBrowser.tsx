@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { errorMessage, listFiles, type Entry, type Folder } from "./api";
 import DocumentView from "./DocumentView";
+import TidyPanel from "./TidyPanel";
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
 const numberFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
@@ -11,11 +12,14 @@ function formatSize(bytes: number): string {
   return `${numberFormat.format(bytes / 1024 ** 2)} MB`;
 }
 
-export default function FileBrowser({ projectId, folder }: { projectId: number; folder: Folder }) {
+type Props = { projectId: number; folder: Folder; onMoved: () => void };
+
+export default function FileBrowser({ projectId, folder, onMoved }: Props) {
   const [parts, setParts] = useState<string[]>([]);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openFile, setOpenFile] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
   const path = parts.join("/");
 
   useEffect(() => {
@@ -26,7 +30,7 @@ export default function FileBrowser({ projectId, folder }: { projectId: number; 
       .then(setEntries)
       .catch((e) => controller.signal.aborted || setError(errorMessage(e)));
     return () => controller.abort();
-  }, [projectId, folder.id, path]);
+  }, [projectId, folder.id, path, version]);
 
   if (openFile !== null) {
     return (
@@ -61,6 +65,15 @@ export default function FileBrowser({ projectId, folder }: { projectId: number; 
           </span>
         ))}
       </nav>
+      <TidyPanel
+        projectId={projectId}
+        folder={folder}
+        path={path}
+        onMoved={() => {
+          setVersion((previous) => previous + 1);
+          onMoved();
+        }}
+      />
       {error && (
         <p role="alert" className="mt-4 text-sm text-bad">
           {error}

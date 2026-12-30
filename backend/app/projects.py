@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, StringConstraints
 
-from . import sandbox
+from . import index, jobs, sandbox
 from .db import connect
 from .errors import AppError
 from .folder_dialog import ask_for_folder
@@ -75,7 +75,7 @@ class ChosenFolder(BaseModel):
     path: str | None
 
 
-def _load_project(db: sqlite3.Connection, project_id: int) -> Project:
+def load_project(db: sqlite3.Connection, project_id: int) -> Project:
     row = db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
     if row is None:
         raise AppError(404, "Proyek tidak ditemukan.")
@@ -87,56 +87,57 @@ def _load_project(db: sqlite3.Connection, project_id: int) -> Project:
 def list_projects() -> list[Project]:
     with connect() as db:
         ids = [row["id"] for row in db.execute("SELECT id FROM projects ORDER BY id DESC")]
-        return [_load_project(db, project_id) for project_id in ids]
+        return [load_project(db, project_id) for project_id in ids]
 
 
 @router.post("/projects", status_code=201)
 def create_project(new: NewProject) -> Project:
     with connect() as db:
         cursor = db.execute("INSERT INTO projects (name, doc_type) VALUES (?, ?)", (new.name, new.doc_type))
-        return _load_project(db, cursor.lastrowid)
+        return load_project(db, cursor.lastrowid)
 
 
 @router.get("/projects/{project_id}")
 def get_project(project_id: int) -> Project:
     with connect() as db:
-        return _load_project(db, project_id)
+        return load_project(db, project_id)
 
 
 @router.delete("/projects/{project_id}", status_code=204)
 def delete_project(project_id: int) -> None:
     """Forget a project. The user's own files are not touched."""
     with connect() as db:
-        _load_project(db, project_id)
-        db.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        load_project(db, project_id)
+    jobs.stop("tidy", project_id)
+    index.forget_project(project_id)
 
 
 @router.post("/projects/{project_id}/folders", status_code=201)
 def allow_folder(project_id: int, new: NewFolder) -> Project:
     path = sandbox.check_new_folder(new.path)
     with connect() as db:
-        for folder in _load_project(db, project_id).folders:
+        for folder in load_project(db, project_id).folders:
             existing = Path(folder.path)
             if path.is_relative_to(existing):
                 raise AppError(409, "Folder ini sudah termasuk dalam folder yang diizinkan.")
             if existing.is_relative_to(path):
                 raise AppError(409, f"Folder ini mencakup {existing}. Hapus folder itu dari proyek dahulu.")
         db.execute("INSERT INTO folders (project_id, path) VALUES (?, ?)", (project_id, str(path)))
-        return _load_project(db, project_id)
+        return load_project(db, project_id)
 
 
 @router.delete("/projects/{project_id}/folders/{folder_id}", status_code=204)
 def disallow_folder(project_id: int, folder_id: int) -> None:
     """Withdraw access. The folder itself is not touched."""
     with connect() as db:
-        _find_folder(db, project_id, folder_id)
-        db.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
+        find_folder(db, project_id, folder_id)
+    index.forget_folder(project_id, folder_id)
 
 
 @router.get("/projects/{project_id}/folders/{folder_id}/files")
 def list_files(project_id: int, folder_id: int, path: str = "") -> list[Entry]:
     with connect() as db:
-        root = _find_folder(db, project_id, folder_id)
+        root = find_folder(db, project_id, folder_id)
     return [
         Entry(**entry, readable=entry["kind"] == "file" and is_readable(entry["name"]))
         for entry in sandbox.list_folder(root, path)
@@ -153,7 +154,7 @@ def open_document(
 ) -> Document:
     """Read one screenful of a file. `start` counts pages, paragraphs or rows."""
     with connect() as db:
-        root = _find_folder(db, project_id, folder_id)
+        root = find_folder(db, project_id, folder_id)
     return Document(**read_document(sandbox.resolve_inside(root, path), start, sheet))
 
 
@@ -163,7 +164,7 @@ def choose_folder() -> ChosenFolder:
     return ChosenFolder(path=ask_for_folder())
 
 
-def _find_folder(db: sqlite3.Connection, project_id: int, folder_id: int) -> str:
+def find_folder(db: sqlite3.Connection, project_id: int, folder_id: int) -> str:
     row = db.execute(
         "SELECT path FROM folders WHERE id = ? AND project_id = ?", (folder_id, project_id)
     ).fetchone()

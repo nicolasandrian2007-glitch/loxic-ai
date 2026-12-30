@@ -7,9 +7,9 @@ One part at a time. A part is finished when its "done when" test passes.
 | 1 | Setup and skeleton | Open the app and see the frontend talking to the backend | Done |
 | 2 | Projects and safe folders | Create a project, allow a folder, browse only that folder | Done |
 | 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | Done |
-| 4 | Local AI and search | Search documents by meaning with the internet off | Next |
-| 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | |
-| 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | |
+| 4 | Local AI and search | Search documents by meaning with the internet off | Done |
+| 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | Done |
+| 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | Next |
 | 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | |
 | 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | |
 | 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | |
@@ -46,6 +46,17 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   limit, because downloaded files may be broken or hostile.
 - **Citation places:** PDFs give page numbers, DOCX files give the nearest heading (Word
   stores no page numbers), tables give row numbers.
+- **Search model `qwen3-embedding:0.6b`, chat model `qwen3.5:4b`**, both through Ollama.
+  The RX 6600 is not on Ollama's official list, but runs both fully through Vulkan
+  (chat: about 50 tokens per second).
+- **Search index:** Chroma in `data/index`. Results scoring under 0.40 are hidden, so an
+  unrelated question gives "not found".
+- **Measured on 2026-12-30** with `backend/evals` (23 short, made-up documents): the right
+  document in the top 3 for 16 of 16 searches, at most 0.42 s each; 21 of 23 files sorted
+  into the right category. Real documents still have to be measured in Part 12.
+- **File Manager Agent** only sorts files directly in the open folder, because subfolders
+  are an order the user already made. It never overwrites, and undo survives a crash.
+- **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".
 - **The interface is in Indonesian**, for its intended users. Code and docs are in English.

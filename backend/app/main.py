@@ -9,12 +9,16 @@ from pydantic import BaseModel
 
 from .errors import AppError
 from .projects import router as projects_router
+from .search import router as search_router
+from .tidy import router as tidy_router
 
-VERSION = "0.3.0"
+VERSION = "0.5.0"
 APP_ORIGINS = {"http://127.0.0.1:5173", "http://localhost:5173"}
 
 app = FastAPI(title="LOXIC.AI", version=VERSION)
 app.include_router(projects_router)
+app.include_router(search_router)
+app.include_router(tidy_router)
 
 
 @app.middleware("http")

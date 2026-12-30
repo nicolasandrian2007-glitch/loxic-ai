@@ -9,13 +9,19 @@ import {
   getProject,
   type Folder,
   type Project,
+  type SearchResult,
 } from "./api";
+import DocumentView from "./DocumentView";
 import FileBrowser from "./FileBrowser";
+import SearchPanel from "./SearchPanel";
 import { button, primaryButton } from "./ui";
 
 export default function ProjectView({ projectId }: { projectId: number }) {
   const [project, setProject] = useState<Project | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [found, setFound] = useState<SearchResult | null>(null);
+  // Counts file moves, because they make shown search results out of date.
+  const [moves, setMoves] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,12 +58,13 @@ export default function ProjectView({ projectId }: { projectId: number }) {
     if (!window.confirm(`Cabut akses ke ${folder.path}?\n\nFile Anda tidak akan dihapus.`)) return;
     run(async () => {
       await disallowFolder(projectId, folder.id);
+      setFound(null);
       setProject(await getProject(projectId));
     });
   };
 
   const removeProject = () => {
-    if (!window.confirm(`Hapus proyek "${project?.name}"?\n\nFile Anda tidak akan dihapus.`)) return;
+    if (!window.confirm(`Hapus proyek "${project?.name}"?\n\nFile Anda tidak akan dihapus, tetapi riwayat pemindahan ikut hilang dan tidak bisa dikembalikan lagi.`)) return;
     run(async () => {
       await deleteProject(projectId);
       window.location.hash = "#/";
@@ -124,7 +131,30 @@ export default function ProjectView({ projectId }: { projectId: number }) {
             )}
           </section>
 
-          {selected && <FileBrowser key={selected.id} projectId={projectId} folder={selected} />}
+          {/* Kept in place while a result is open, so closing it returns to the same results. */}
+          {project.folders.length > 0 && (
+            <div hidden={found !== null}>
+              <SearchPanel projectId={projectId} folders={project.folders} moves={moves} onOpen={setFound} />
+              {selected && (
+                <FileBrowser
+                  key={selected.id}
+                  projectId={projectId}
+                  folder={selected}
+                  onMoved={() => setMoves((previous) => previous + 1)}
+                />
+              )}
+            </div>
+          )}
+          {found && (
+            <DocumentView
+              projectId={projectId}
+              folderId={found.folder_id}
+              path={found.path}
+              name={found.path.split("/").at(-1)!}
+              from={{ start: found.start, sheet: found.sheet }}
+              onClose={() => setFound(null)}
+            />
+          )}
         </>
       )}
     </>

@@ -1,11 +1,12 @@
 """Folder sandbox: the only code that may turn user input into a path on disk.
 
-A project can only reach folders the user explicitly allowed. Everything here is
-read-only; nothing in this module changes the user's files.
+A project can only reach folders the user explicitly allowed. `move_file` is the only
+function in the whole app that changes the user's files, and it never overwrites one.
 """
 
 import os
 import stat
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from .config import data_dir
@@ -79,6 +80,99 @@ def resolve_inside(root: str, relative: str) -> Path:
     if not path.is_relative_to(allowed):
         raise denied
     return path
+
+
+def walk_files(root: str) -> Iterator[str]:
+    """Relative paths of every visible file in an allowed folder and its subfolders."""
+    pending = [""]
+    while pending:
+        folder = pending.pop()
+        try:
+            entries = list_folder(root, folder)
+        except AppError:
+            if folder == "":
+                raise
+            continue  # One unreadable subfolder should not hide the others.
+        for entry in entries:
+            path = f"{folder}/{entry['name']}" if folder else entry["name"]
+            if entry["kind"] == "folder":
+                pending.append(path)
+            else:
+                yield path
+
+
+def file_state(root: str, relative: str) -> tuple[int, int]:
+    """Size and modification time: enough to notice that a file was changed."""
+    info = resolve_inside(root, relative).stat()
+    return info.st_size, info.st_mtime_ns
+
+
+def exists(root: str, relative: str) -> bool:
+    try:
+        resolve_inside(root, relative)
+    except AppError as error:
+        if error.status == 404:
+            return False
+        raise
+    return True
+
+
+def _without_links(root: str, relative: str) -> Path:
+    """Like resolve_inside, but refuses links even when they lead to an allowed place."""
+    path = resolve_inside(root, relative)
+    if os.path.normcase(path) != os.path.normcase(Path(root) / relative):
+        raise AppError(403, "Lokasi ini adalah tautan ke tempat lain, jadi tidak digunakan.")
+    return path
+
+
+def move_file(root: str, source: str, target: str) -> list[str]:
+    """Move one file within an allowed folder. Returns the folders made for it."""
+    start = _without_links(root, source)
+    if not start.is_file():
+        raise AppError(400, "Yang dipindahkan bukan file.")
+    folder, _, name = target.replace("\\", "/").rpartition("/")
+    if name in ("", ".", "..") or any(mark in name for mark in ':\0'):
+        raise AppError(400, "Nama tujuan tidak valid.")
+
+    made: list[str] = []
+    try:
+        reached = ""
+        for part in filter(None, folder.split("/")):
+            # The part before was checked, so mkdir cannot be led outside by a link.
+            if part == ".." or any(mark in part for mark in ':\0'):
+                raise AppError(403, "Lokasi ini berada di luar folder yang diizinkan.")
+            reached = f"{reached}/{part}" if reached else part
+            try:
+                (Path(root) / reached).mkdir()
+                made.append(reached)
+            except FileExistsError:
+                pass
+            if not _without_links(root, reached).is_dir():
+                raise AppError(409, "Nama folder tujuan sudah dipakai oleh sebuah file.")
+        # On Windows, rename refuses to replace an existing file, so nothing can be lost.
+        os.rename(start, _without_links(root, reached) / name)
+    except FileExistsError:
+        remove_empty_folders(root, made)
+        raise AppError(409, "Sudah ada file dengan nama yang sama di tujuan.") from None
+    except PermissionError:
+        remove_empty_folders(root, made)
+        raise AppError(403, "File sedang dibuka program lain atau dikunci Windows. Tutup file itu, lalu coba lagi.") from None
+    except OSError:
+        remove_empty_folders(root, made)
+        raise AppError(400, "Windows menolak pemindahan ini. Mungkin alamat tujuannya terlalu panjang.") from None
+    except AppError:
+        remove_empty_folders(root, made)
+        raise
+    return made
+
+
+def remove_empty_folders(root: str, folders: Iterable[str]) -> None:
+    """Remove folders the app made, deepest first. Windows refuses if anything is inside."""
+    for relative in sorted(folders, key=len, reverse=True):
+        try:
+            os.rmdir(_without_links(root, relative))
+        except (AppError, OSError):
+            continue
 
 
 def list_folder(root: str, relative: str) -> list[dict]:

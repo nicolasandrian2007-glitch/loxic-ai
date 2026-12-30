@@ -114,7 +114,7 @@ def _children(parent, *wanted: str) -> Iterator:
             yield from _children(child, *wanted)
 
 
-def read_docx(path: Path, start: int) -> dict:
+def read_docx(path: Path, start: int, size: int = BLOCKS) -> dict:
     check_office_file(path)
     section = None
     blocks = []
@@ -123,7 +123,7 @@ def read_docx(path: Path, start: int) -> dict:
             section = block["text"]
         # A DOCX stores no page numbers, so the heading is the place to cite.
         blocks.append({**block, "section": section})
-    shown = blocks[start : start + BLOCKS]
+    shown = blocks[start : start + size]
     return result(
-        "docx", shown, start, len(shown), BLOCKS, total=len(blocks), more=start + BLOCKS < len(blocks)
+        "docx", shown, start, len(shown), size, total=len(blocks), more=start + size < len(blocks)
     )

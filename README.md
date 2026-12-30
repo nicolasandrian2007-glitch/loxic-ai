@@ -11,6 +11,17 @@ Needs Windows, [Python 3.13](https://www.python.org/downloads/) and [Node.js](ht
 Double-click `start.bat`, or run `.\start.bat` in a terminal. The first run installs
 the packages, then the app opens at http://127.0.0.1:5173. Press Ctrl+C to stop.
 
+Search and tidying need [Ollama](https://ollama.com/download) and two models, about 4 GB
+together:
+
+```powershell
+ollama pull qwen3-embedding:0.6b   # search
+ollama pull qwen3.5:4b             # tidying files
+```
+
+To keep models on another drive, set the user environment variable `OLLAMA_MODELS` to a
+folder there before installing Ollama. After the download, both work without internet.
+
 ## Layout
 
 | Folder | Contents |
@@ -18,11 +29,18 @@ the packages, then the app opens at http://127.0.0.1:5173. Press Ctrl+C to stop.
 | `backend/` | Python (FastAPI), port 8765, reachable only from this computer |
 | `frontend/` | React, TypeScript, Tailwind CSS, Vite |
 | `docs/` | Build plan |
-| `data/` | Your projects database, created on first use and never committed |
+| `data/` | Your projects database and search index, created on first use and never committed |
 
 ## Checks
 
 ```powershell
 cd backend;  .\.venv\Scripts\python -m pytest
 cd frontend; npm run build
+```
+
+The tests use a stand-in for the AI. To measure the real models on labelled sample
+documents (Ollama must be running):
+
+```powershell
+cd backend;  .\.venv\Scripts\python -m evals.run
 ```

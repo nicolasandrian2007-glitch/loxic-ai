@@ -47,7 +47,7 @@ def _rebuild_lines(page) -> str:
     return "\n".join(line.strip() for line in lines)
 
 
-def read_pdf(path: Path, start: int) -> dict:
+def read_pdf(path: Path, start: int, size: int = PAGES) -> dict:
     reader = PdfReader(path)
     # Many journals set only an owner password: anyone may open the file, so "" works.
     if reader.is_encrypted and not reader.decrypt(""):
@@ -59,7 +59,7 @@ def read_pdf(path: Path, start: int) -> dict:
         labels = []
 
     blocks, empty, failed = [], 0, []
-    for index in range(start, min(start + PAGES, total)):
+    for index in range(start, min(start + size, total)):
         number = index + 1
         try:
             text = clean(_page_text(reader.pages[index])).strip()
@@ -87,4 +87,4 @@ def read_pdf(path: Path, start: int) -> dict:
             "Halaman-halaman ini tidak berisi teks. Kemungkinan hasil pindaian (scan), "
             "yang belum bisa dibaca LOXIC.AI."
         )
-    return result("pdf", blocks, start, len(blocks), PAGES, total=total, more=start + PAGES < total, notes=notes)
+    return result("pdf", blocks, start, len(blocks), size, total=total, more=start + size < total, notes=notes)

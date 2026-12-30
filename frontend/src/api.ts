@@ -33,6 +33,30 @@ export type Block = {
   rows: string[][] | null;
   first_row: number | null;
 };
+/** Where in a file to open the viewer. */
+export type Place = { start: number; sheet: number };
+export type IndexStatus = {
+  ai: "ready" | "no_ollama" | "no_model";
+  running: boolean;
+  total: number;
+  done: number;
+  current: string;
+  error: string | null;
+  files: number;
+  notes: { path: string; note: string }[];
+};
+export type SearchResult = Place & {
+  folder_id: number;
+  path: string;
+  text: string;
+  score: number;
+  changed: boolean;
+  page: number | null;
+  page_label: string | null;
+  section: string | null;
+  sheet_name: string | null;
+  first_row: number | null;
+};
 export type DocumentPage = {
   kind: "pdf" | "docx" | "csv" | "xlsx";
   blocks: Block[];
@@ -103,3 +127,57 @@ export const openDocument = (
     undefined,
     signal,
   );
+export const getIndex = (projectId: number, signal?: AbortSignal) =>
+  request<IndexStatus>("GET", `/projects/${projectId}/index`, undefined, signal);
+export const startIndex = (projectId: number) => request<void>("POST", `/projects/${projectId}/index`);
+export const stopIndex = (projectId: number) => request<void>("DELETE", `/projects/${projectId}/index`);
+export const searchDocuments = (projectId: number, question: string) =>
+  request<SearchResult[]>("GET", `/projects/${projectId}/search?${new URLSearchParams({ q: question })}`);
+
+export const CATEGORIES = {
+  teori: "Referensi teori",
+  penelitian: "Penelitian terdahulu",
+  metode: "Referensi metode",
+  dataset: "Dataset",
+  draf: "Proposal dan laporan",
+  catatan: "Catatan penelitian",
+  lainnya: "Lainnya",
+} as const;
+export type Category = keyof typeof CATEGORIES;
+export type TidyItem = {
+  id: number;
+  source: string;
+  target: string;
+  category: Category;
+  topic: string;
+  relevance: "relevan" | "ragu" | "tidak_relevan";
+  reason: string;
+  state: "proposed" | "moving" | "moved" | "failed" | "undone";
+  error: string | null;
+};
+export type TidyPlan = { id: number; root: string; base: string; applied_at: string | null; items: TidyItem[] };
+export type TidyStatus = {
+  ai: IndexStatus["ai"];
+  model: string;
+  running: boolean;
+  total: number;
+  done: number;
+  current: string;
+  error: string | null;
+  plans: TidyPlan[];
+};
+
+const tidy = (projectId: number) => `/projects/${projectId}/tidy`;
+export const getTidy = (projectId: number, signal?: AbortSignal) =>
+  request<TidyStatus>("GET", tidy(projectId), undefined, signal);
+export const proposeTidy = (projectId: number, folder_id: number, path: string) =>
+  request<void>("POST", tidy(projectId), { folder_id, path });
+export const stopTidy = (projectId: number) => request<void>("DELETE", tidy(projectId));
+export const changeTidyItem = (projectId: number, planId: number, itemId: number, category: Category, topic: string) =>
+  request<TidyPlan>("PATCH", `${tidy(projectId)}/${planId}/items/${itemId}`, { category, topic });
+export const applyTidy = (projectId: number, planId: number, moves: Record<number, string>) =>
+  request<TidyPlan>("POST", `${tidy(projectId)}/${planId}/apply`, { moves });
+export const undoTidy = (projectId: number, planId: number, item_id: number | null) =>
+  request<TidyPlan>("POST", `${tidy(projectId)}/${planId}/undo`, { item_id });
+export const discardTidy = (projectId: number, planId: number) =>
+  request<void>("DELETE", `${tidy(projectId)}/${planId}`);

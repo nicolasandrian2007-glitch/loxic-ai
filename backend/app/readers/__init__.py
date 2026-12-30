@@ -14,6 +14,7 @@ from ..errors import AppError
 EXTENSIONS = {".pdf", ".docx", ".csv", ".xlsx"}
 MAX_BYTES = 200 * 1024**2
 TIMEOUT_SECONDS = 60
+WHOLE_TIMEOUT_SECONDS = 600
 
 
 def is_readable(name: str) -> bool:
@@ -22,6 +23,15 @@ def is_readable(name: str) -> bool:
 
 def read_document(path: Path, start: int = 0, sheet: int = 0) -> dict:
     """Read one screenful of `path`, which must already have passed the sandbox."""
+    return _run_reader(path, [str(start), str(sheet)], TIMEOUT_SECONDS)
+
+
+def read_whole_document(path: Path) -> list[dict]:
+    """Read all of `path` for the search index: one part, or one part per Excel sheet."""
+    return _run_reader(path, ["whole"], WHOLE_TIMEOUT_SECONDS)["parts"]
+
+
+def _run_reader(path: Path, arguments: list[str], timeout: float) -> dict:
     if not path.is_file():
         raise AppError(400, "Yang dibuka bukan file.")
     if not is_readable(path.name):
@@ -30,10 +40,10 @@ def read_document(path: Path, start: int = 0, sheet: int = 0) -> dict:
         raise AppError(413, "File terlalu besar. Batasnya 200 MB.")
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "app.readers", str(path), str(start), str(sheet)],
+            [sys.executable, "-m", "app.readers", str(path), *arguments],
             cwd=Path(__file__).parents[2],
             capture_output=True,
-            timeout=TIMEOUT_SECONDS,
+            timeout=timeout,
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
     except subprocess.TimeoutExpired:

@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 3
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,6 +18,40 @@ CREATE TABLE IF NOT EXISTS folders (
     path TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS folders_by_project ON folders(project_id);
+-- Which files the search index holds, and the state they were in when read.
+CREATE TABLE IF NOT EXISTS indexed_files (
+    folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_ns INTEGER NOT NULL,
+    note TEXT,
+    PRIMARY KEY (folder_id, path)
+);
+-- Proposals of the File Manager Agent. Applied ones are the undo log, so they refer to
+-- the folder by its address: withdrawing and allowing it again must not lose them.
+CREATE TABLE IF NOT EXISTS tidy_plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    root TEXT NOT NULL,
+    base TEXT NOT NULL,
+    applied_at TEXT
+);
+CREATE TABLE IF NOT EXISTS tidy_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    plan_id INTEGER NOT NULL REFERENCES tidy_plans(id) ON DELETE CASCADE,
+    source TEXT NOT NULL,
+    category TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    relevance TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_ns INTEGER NOT NULL,
+    target TEXT,
+    state TEXT NOT NULL DEFAULT 'proposed',
+    made_folders TEXT NOT NULL DEFAULT '[]',
+    error TEXT
+);
+CREATE INDEX IF NOT EXISTS tidy_items_by_plan ON tidy_items(plan_id);
 """
 
 
