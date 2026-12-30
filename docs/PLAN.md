@@ -12,8 +12,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | Done |
 | 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | Done |
 | 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Done |
-| 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Next |
-| 10 | Agent Office screen | Watch the agents work live | |
+| 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Done |
+| 10 | Agent Office screen | Watch the agents work live | Next |
 | 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | |
 | 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
 
@@ -60,8 +60,8 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   and answering. The model never talks freely: it writes statements that each name a source
   and quote it. Code checks the quote and the numbers, and the model reviews each claim
   against the text around its quote. What fails is shown as "Perlu dicek", never as fact.
-- **Answers use the project's documents only.** Approved
-  sources from the internet come in with the Writing Agent (Part 9).
+- **Chat answers use the project's documents only.** Approved sources from the internet are
+  used by the Writing Agent, not by the chat.
 - **Chat also searches by keyword** (BM25), because meaning alone missed exact terms in a
   34-page PDF. Files the model guesses only add to the search; files the user names limit it.
 - **Chat measured on 2026-12-30:** 24 of 26 sample questions right, about 5 s each, plus up
@@ -95,11 +95,28 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   another paper can never be approved.
 - **OpenAlex gives about 100 free searches a day** per internet connection without a key, and a
   search uses three. A free key raises that tenfold: an option for Part 11.
-- **The three source modes** decide now whether the internet may be used. "Dasar" and
-  "Gabungan" will differ once the Writing Agent (Part 9) uses the approved sources.
+- **The three source modes:** "Lokal" never uses the internet or papers from it. "Dasar" only
+  adds approved papers to a section when fewer than 3 documents discuss it. "Gabungan" mixes both.
 - **Research measured on 2026-12-30:** three topics gave 20 fitting papers each, in about 30 s
   (Crossref needs 5 to 9 s per search); a nonsense topic gave none. 13 of 13 sample
   references were judged right, after fixes on the same samples.
+- **Writing Agent** (`writing_agent.py`) gets the sources cut into numbered sentences and names
+  the one each of its own sentences rests on, so a quote cannot be invented. `claims.py`, shared
+  with the chat, then checks it. Sentences without proof stay visible, underlined, and are
+  yellow in the Word file.
+- **It only drafts sections that rest on literature.** Methods, results, hypotheses and
+  conclusions are the student's own data and choices, so those are left empty with a note.
+- **Approval is checked again when a draft is shown:** if a source is switched off, retracted or
+  no longer allowed by the mode, its sentences are flagged, even if the user confirmed them.
+- **Papers are used through their abstract.** For the full text the user saves the PDF in a project
+  folder; a file that starts with an approved paper's title gets that paper's details.
+- **Citation details of documents** are read by the model, but kept only if they stand literally in the
+  text. What is missing shows as "[lengkapi: ...]". Styles: APA 7 and IEEE, written by code, no CSL.
+- **"Penelitian Terdahulu" gets one paragraph per study**, grouped by code, because the model mixes them.
+- **Writing measured on 2026-12-30** on the made-up documents: 21 of 23 files rightly used or left
+  out, Bab 2 with 14 to 24 sentences in 40 to 95 s, 2 or 3 of them flagged. Nothing unsuitable was
+  cited. The claim support rate (target 90%) still needs a person to judge real drafts (Part 12).
+- **"Mungkin belum dibahas"** is the model's guess and often wrong.
 - **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".

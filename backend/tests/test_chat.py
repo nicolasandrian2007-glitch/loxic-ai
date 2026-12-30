@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from app import ai, index, manager
+from app import ai, claims, index, manager
 from app.db import connect
 
 from .test_search import fake_ai, project, read_all  # noqa: F401 (fixtures)
@@ -27,9 +27,9 @@ def model(monkeypatch, fake_ai):  # noqa: F811
     fake.asked = []
 
     def ask_json(instructions, question, *_, **__):
-        if instructions == manager.REVIEW_INSTRUCTIONS:
+        if instructions == claims.REVIEW_INSTRUCTIONS:
             return fake.review
-        if instructions == manager.RECHECK_INSTRUCTIONS:
+        if instructions == claims.RECHECK_INSTRUCTIONS:
             return fake.recheck
         fake.asked.append(json.loads(question))
         return fake.plan if instructions == manager.PLAN_INSTRUCTIONS else fake.answer
@@ -129,7 +129,7 @@ def test_quotes_and_numbers_are_checked(source, quote, text, expected):
     assert (checked["source"], checked["problem"]) == expected
 
 
-@pytest.mark.parametrize("action, text", [("help", manager.HELP), ("tidy", manager.TIDY), ("later", manager.LATER)])
+@pytest.mark.parametrize("action, text", [("help", manager.HELP), ("tidy", manager.TIDY), ("write", manager.WRITE)])
 def test_other_requests_get_fixed_text(client, project, model, action, text):  # noqa: F811
     model.plan = {"action": action, "queries": ["x"], "files": []}
     answer = ask(client, project, "halo")
@@ -261,6 +261,6 @@ def test_opening_the_chat_loads_the_model_once(client, project, model, monkeypat
 
 def test_the_check_reads_the_text_around_the_quote():
     text = "awal " * 200 + "Baterai bertahan\n74 hari. " + "akhir " * 200
-    near = manager._around(text, "Baterai bertahan 74 hari.")
+    near = claims._around(text, "Baterai bertahan 74 hari.")
     assert "Baterai bertahan 74 hari." in near and len(near) < 450
-    assert manager._around("a b", "") == manager._around("a b", "tidak ada") == "a b"
+    assert claims._around("a b", "") == claims._around("a b", "tidak ada") == "a b"

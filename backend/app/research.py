@@ -266,6 +266,25 @@ def _source(row: sqlite3.Row, rules: Rules) -> Source:
     )
 
 
+def for_writing(db: sqlite3.Connection, project_id: int) -> tuple[Mode, dict[str, dict], list[dict]]:
+    """The source mode, the papers a draft may use (by key), and approved ones it may not,
+    because an objection came up that the user has not accepted."""
+    settings = _settings(db, project_id)
+    usable, held_back = {}, []
+    if settings.mode != "lokal":
+        rows = db.execute(
+            "SELECT * FROM sources WHERE project_id = ? AND state = 'approved' ORDER BY id", (project_id,)
+        )
+        for row in rows:
+            record = json.loads(row["data"])
+            accepted = json.loads(row["accepted"])
+            if [issue for issue in issues(record, settings.rules) if issue not in accepted]:
+                held_back.append(record)
+            else:
+                usable[row["key"]] = record
+    return settings.mode, usable, held_back
+
+
 def _key(record: dict) -> str:
     return record["doi"] or f"{' '.join(research_agent.words(record['title']))}|{record['year']}"
 

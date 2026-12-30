@@ -9,6 +9,7 @@ import re
 import threading
 import uuid
 from collections import Counter
+from collections.abc import Collection
 from functools import lru_cache
 
 import chromadb
@@ -147,7 +148,8 @@ def _forget_file(project_id: int, folder_id: int, path: str) -> None:
     with _write_lock:
         _drop_passages(project_id, folder_id, path)
         with connect() as db:
-            db.execute("DELETE FROM indexed_files WHERE folder_id = ? AND path = ?", (folder_id, path))
+            for table in ("indexed_files", "document_details"):
+                db.execute(f"DELETE FROM {table} WHERE folder_id = ? AND path = ?", (folder_id, path))
 
 
 def rename_file(project_id: int, folder_id: int, old: str, new: str) -> None:
@@ -161,8 +163,8 @@ def rename_file(project_id: int, folder_id: int, old: str, new: str) -> None:
             db.execute(
                 "UPDATE OR REPLACE indexed_files SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old)
             )
-            for table in ("chat_sources", "structure_checks"):
-                db.execute(f"UPDATE {table} SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old))
+            for table in ("chat_sources", "structure_checks", "document_details", "draft_sources"):
+                db.execute(f"UPDATE OR REPLACE {table} SET path = ? WHERE folder_id = ? AND path = ?", (new, folder_id, old))
 
 
 def forget_folder(project_id: int, folder_id: int) -> None:
@@ -183,12 +185,24 @@ def forget_project(project_id: int) -> None:
 
 # Searching
 
+Skip = Collection[tuple[int, str]]
+
+
+def _where(folders: dict[int, str], skip: Skip) -> dict:
+    parts = []
+    for folder_id in folders:
+        paths = [path for folder, path in skip if folder == folder_id]
+        inside = {"folder_id": folder_id}
+        parts.append({"$and": [inside, {"path": {"$nin": paths}}]} if paths else inside)
+    return parts[0] if len(parts) == 1 else {"$or": parts}
+
 
 def search(
-    project_id: int, question: str, min_score: float = MIN_SCORE, file: tuple[int, str] | None = None
+    project_id: int, question: str, min_score: float = MIN_SCORE, file: tuple[int, str] | None = None,
+    skip: Skip = frozenset(),
 ) -> list[dict]:
     """The closest passages, best first. Only files that are still allowed and present.
-    `file` (folder id and path) limits the search to one file."""
+    `file` (folder id and path) limits the search to one file; `skip` leaves files out."""
     folders = _folders(project_id)
     ai.require_ready()
     passages = _passages(project_id)
@@ -197,7 +211,7 @@ def search(
     answer = passages.query(
         query_embeddings=[ai.embed_question(question)],
         n_results=RESULTS,
-        where={"$and": [{"folder_id": file[0]}, {"path": file[1]}]} if file else {"folder_id": {"$in": list(folders)}},
+        where={"$and": [{"folder_id": file[0]}, {"path": file[1]}]} if file else _where(folders, skip),
     )
     with connect() as db:
         rows = db.execute(
@@ -245,13 +259,13 @@ def _words(text: str) -> list[str]:
     return re.findall(r"\w+", text.casefold())
 
 
-def keyword_search(project_id: int, question: str) -> list[dict]:
+def keyword_search(project_id: int, question: str, skip: Skip = frozenset()) -> list[dict]:
     """Passages that share the rarest words with the question (BM25), best first. Finds
     exact terms and names, which the search by meaning can miss in long documents."""
     folders = _folders(project_id)
     if not folders:
         return []
-    found = _passages(project_id).get(where={"folder_id": {"$in": list(folders)}})
+    found = _passages(project_id).get(where=_where(folders, skip))
     counts = [Counter(_words(text)) for text in found["documents"]]
     asked = set(_words(question))
     spread = {word: sum(word in count for count in counts) for word in asked}

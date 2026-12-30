@@ -14,8 +14,9 @@ from .research import router as research_router
 from .search import router as search_router
 from .templates import router as template_router
 from .tidy import router as tidy_router
+from .writing import router as writing_router
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 APP_ORIGINS = {"http://127.0.0.1:5173", "http://localhost:5173"}
 
 app = FastAPI(title="LOXIC.AI", version=VERSION)
@@ -25,6 +26,7 @@ app.include_router(tidy_router)
 app.include_router(chat_router)
 app.include_router(template_router)
 app.include_router(research_router)
+app.include_router(writing_router)
 
 
 @app.middleware("http")

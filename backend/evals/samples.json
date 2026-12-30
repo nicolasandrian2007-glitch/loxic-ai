@@ -68,7 +68,7 @@
     {"ask": "Siapa dosen pembimbing saya?", "kind": "not_found"},
     {"ask": "Dokumen apa saja yang ada di proyek ini?", "says": "23 dokumen"},
     {"ask": "Tolong rapikan file saya", "says": "File Manager Agent"},
-    {"ask": "Susun draf Bab 2 Tinjauan Pustaka skripsi saya", "says": "belum tersedia"},
+    {"ask": "Susun draf Bab 2 Tinjauan Pustaka skripsi saya", "says": "Writing Agent"},
     {"ask": "Buatkan template skripsi dalam format Word", "says": "Template Agent"},
     {"ask": "Apakah susunan bab di draf saya sudah lengkap?", "says": "Template Agent"},
     {"ask": "Carikan jurnal terbaru tentang IoT di internet", "says": "Research Agent"},

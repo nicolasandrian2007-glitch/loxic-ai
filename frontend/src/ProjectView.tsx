@@ -17,9 +17,10 @@ import FileBrowser from "./FileBrowser";
 import ResearchPanel from "./ResearchPanel";
 import SearchPanel from "./SearchPanel";
 import TemplatePanel from "./TemplatePanel";
+import WritingPanel from "./WritingPanel";
 import { button, primaryButton } from "./ui";
 
-const TABS = { dokumen: "Dokumen", tanya: "Tanya", sumber: "Sumber", template: "Template" } as const;
+const TABS = { dokumen: "Dokumen", tanya: "Tanya", sumber: "Sumber", template: "Template", tulis: "Tulis" } as const;
 
 export default function ProjectView({ projectId }: { projectId: number }) {
   const [project, setProject] = useState<Project | null>(null);
@@ -137,6 +138,12 @@ export default function ProjectView({ projectId }: { projectId: number }) {
           {tab === "template" && (
             <div hidden={found !== null}>
               <TemplatePanel project={project} moves={moves} onOpen={setFound} onDirty={setUnsaved} />
+            </div>
+          )}
+
+          {tab === "tulis" && (
+            <div hidden={found !== null}>
+              <WritingPanel projectId={projectId} onOpen={setFound} onShow={setTab} />
             </div>
           )}
 

@@ -7,6 +7,7 @@
     .venv/Scripts/python -m evals.run review     only the check that catches wrong claims
     .venv/Scripts/python -m evals.run structure  only recognising renamed chapters in a draft
     .venv/Scripts/python -m evals.run research   finding papers and checking references (needs internet)
+    .venv/Scripts/python -m evals.run writing    reading citation details and drafting Bab 2
 
 Uses its own temporary database. The documents are short and made up, so the numbers
 show whether a model or prompt change helps, not how real theses will do.
@@ -22,8 +23,8 @@ from pathlib import Path
 
 
 def main() -> None:
-    parts = sys.argv[1:] or ["search", "sorting", "chat", "review", "structure", "research"]
-    if not set(parts) <= {"search", "sorting", "chat", "review", "structure", "research"}:
+    parts = sys.argv[1:] or ["search", "sorting", "chat", "review", "structure", "research", "writing"]
+    if not set(parts) <= {"search", "sorting", "chat", "review", "structure", "research", "writing"}:
         sys.exit(__doc__)
     sys.stdout.reconfigure(encoding="utf-8")
     data = json.loads((Path(__file__).parent / "samples.json").read_text(encoding="utf-8"))
@@ -43,6 +44,8 @@ def main() -> None:
             measure_structure(data)
         if "research" in parts:
             measure_research(data)
+        if "writing" in parts:
+            measure_writing(data, project)
 
 
 def prepare(data: dict, folder: Path) -> int:
@@ -152,13 +155,13 @@ def measure_chat(data: dict, project: int) -> None:
 
 
 def measure_review(data: dict) -> None:
-    from app import manager
+    from app import claims
 
     texts = {document["name"]: document["text"] for document in data["documents"]}
     caught, kept, wrong = 0, 0, sum(not case["supported"] for case in data["review"])
     for case in data["review"]:
         statement = {"text": case["claim"], "source": 1, "quote": "", "problem": None}
-        manager._review([statement], [{"path": case["source"], "text": texts[case["source"]]}])
+        claims.review([statement], [{"path": case["source"], "text": texts[case["source"]]}])
         ok = (statement["problem"] is None) == case["supported"]
         caught += ok and not case["supported"]
         kept += ok and case["supported"]
@@ -212,6 +215,46 @@ def measure_research(data: dict) -> None:
         if item["status"] != case["status"]:
             print(f"  MISS wanted {case['status']}, got {item['status']} {item['differences']}: {case['text'][:90]}")
     print(f"research: {right}/{len(items)} references judged right in {time.perf_counter() - began:.0f} s")
+
+
+def measure_writing(data: dict, project: int) -> None:
+    """Counts what code can count. Whether each sentence is right has to be read by a person."""
+    from app import index, jobs, templates, writing
+    from app.jobs import Job
+
+    def wait() -> float:
+        began = time.perf_counter()
+        while jobs.get("writing", project).running:
+            time.sleep(0.2)
+        if error := jobs.get("writing", project).error:
+            print(f"  error: {error}")
+        return time.perf_counter() - began
+
+    index.update(project, Job())
+    writing.read_documents(project)
+    seconds = wait()
+    kinds = {document["name"]: document["category"] in ("teori", "penelitian") for document in data["documents"]}
+    documents = writing.show(project).documents
+    wrong = [document.path for document in documents if document.use != kinds[document.path]]
+    print(f"citation details: {len(documents) - len(wrong)}/{len(documents)} rightly used or left out in {seconds:.0f} s, wrong: {wrong}")
+    for document in documents:
+        if document.use:
+            print(f"  {document.path}: {document.authors} {document.year} {document.title!r}")
+
+    templates.choose(project, templates.Choice(key="skripsi"))
+    chapter = next(c for c in writing.show(project).chapters if c.title == "Tinjauan Pustaka")
+    writing.write(project, writing.NewDraft(chapter=chapter.position, document=data["project"]["name"]))
+    seconds = wait()
+    draft = writing.show(project).drafts[0]
+    names = {source.number: source.place.path for source in draft.sources}
+    for section in draft.sections:
+        print(f"  {'#' * section.level} {section.title} ({section.state}) missing: {section.missing}")
+        for sentence in (sentence for paragraph in section.paragraphs for sentence in paragraph):
+            print(f"    {(sentence.problem or 'ok'):9} {sentence.text} [{names.get(sentence.source, '-')}] {sentence.notes}")
+            print(f"              {sentence.quote!r}")
+    stray = sorted({name for name in names.values() if not kinds[name]})
+    print(f"writing: {draft.sentences} sentences in {seconds:.0f} s, {draft.open} flagged, "
+          f"{len(set(names.values()))} documents cited, cited but unsuitable: {stray}")
 
 
 if __name__ == "__main__":

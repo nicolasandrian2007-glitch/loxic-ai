@@ -311,11 +311,11 @@ export const MODES = {
   },
   dasar: {
     name: "Dokumen lokal sebagai dasar",
-    explanation: "Saat menulis nanti, dokumen Anda diutamakan. Sumber internet yang Anda setujui melengkapi yang kurang.",
+    explanation: "Saat menulis draf, dokumen Anda diutamakan. Sumber internet yang Anda setujui melengkapi yang kurang.",
   },
   gabungan: {
     name: "Gabungan",
-    explanation: "Saat menulis nanti, dokumen Anda dan sumber internet yang Anda setujui dipakai setara.",
+    explanation: "Saat menulis draf, dokumen Anda dan sumber internet yang Anda setujui dipakai setara.",
   },
 } as const;
 export const SOURCE_KINDS = {
@@ -389,3 +389,105 @@ export const decideSource = (projectId: number, id: number, state: PaperSource["
   request<PaperSource>("POST", `${research(projectId)}/sources/${id}/decision`, { state, accepted });
 export const downloadSources = (projectId: number) =>
   download(`${research(projectId)}/ris`, "sumber.ris", "Daftar sumber gagal diunduh. Coba lagi.");
+
+export type SourceDetails = { title: string; authors: string[]; year: number | null; venue: string };
+export type WritingDocument = SourceDetails & {
+  folder_id: number;
+  path: string;
+  use: boolean;
+  kind: "published" | "own" | "notes" | "data" | null;
+  by: "ai" | "paper" | "user" | null;
+  missing: string[];
+};
+export type Chapter = {
+  position: number;
+  title: string;
+  number: number | null;
+  sections: { title: string; level: number; own: boolean }[];
+  draft_id: number | null;
+};
+export type CitationStyle = "apa" | "ieee";
+export type DraftSource = {
+  number: number;
+  title: string;
+  citation: Record<CitationStyle, string>;
+  place: ChatSource | null;
+  url: string | null;
+};
+export type DraftSentence = {
+  id: number;
+  text: string;
+  source: number | null;
+  quote: string;
+  problem: "quote" | "number" | "support" | "no_source" | "unchecked" | "withdrawn" | null;
+  confirmed: boolean;
+  notes: ("secondary" | "copied")[];
+};
+export type DraftSection = {
+  title: string;
+  level: number;
+  numbered: boolean;
+  by_ai: boolean;
+  state: "text" | "empty" | "own" | "heading";
+  contents: string[];
+  missing: string[];
+  paragraphs: DraftSentence[][];
+};
+export type Draft = {
+  id: number;
+  document: string;
+  title: string;
+  number: number | null;
+  mode: ResearchSettings["mode"];
+  sections: DraftSection[];
+  sources: DraftSource[];
+  references: Record<CitationStyle, string[]>;
+  sentences: number;
+  open: number;
+};
+export type Writing = {
+  ai: IndexStatus["ai"];
+  model: string;
+  running: boolean;
+  step: string;
+  done: number;
+  total: number;
+  error: string | null;
+  mode: ResearchSettings["mode"];
+  has_template: boolean;
+  document: string;
+  chapters: Chapter[];
+  documents: WritingDocument[];
+  papers: { title: string; abstract: boolean }[];
+  held_back: string[];
+  drafts: Draft[];
+};
+
+const writing = (projectId: number) => `/projects/${projectId}/writing`;
+export const getWriting = (projectId: number, signal?: AbortSignal) =>
+  request<Writing>("GET", writing(projectId), undefined, signal);
+export const readSourceDetails = (projectId: number) => request<void>("POST", `${writing(projectId)}/documents/read`);
+export const changeSourceDetails = (
+  projectId: number,
+  changed: SourceDetails & Pick<WritingDocument, "folder_id" | "path" | "use">,
+) => request<WritingDocument>("PUT", `${writing(projectId)}/documents`, changed);
+export const writeDraft = (projectId: number, chapter: number, document: string, wish: string) =>
+  request<void>("POST", `${writing(projectId)}/drafts`, { chapter, document, wish });
+export const rewriteSection = (projectId: number, draftId: number, position: number, wish: string) =>
+  request<void>("POST", `${writing(projectId)}/drafts/${draftId}/sections/${position}`, { wish });
+export const changeSentence = (
+  projectId: number,
+  draftId: number,
+  sentenceId: number,
+  action: "check" | "confirm" | "delete",
+  text?: string,
+) => request<void>("POST", `${writing(projectId)}/drafts/${draftId}/sentences/${sentenceId}`, { action, text });
+export const deleteDraft = (projectId: number, draftId: number) =>
+  request<void>("DELETE", `${writing(projectId)}/drafts/${draftId}`);
+export const stopWriting = (projectId: number) => request<void>("DELETE", `${writing(projectId)}/job`);
+export const downloadDraft = (projectId: number, draft: Draft, style: CitationStyle) =>
+  download(
+    `${writing(projectId)}/drafts/${draft.id}/docx?style=${style}`,
+    `draf ${draft.title}.docx`,
+    "File Word gagal dibuat. Coba lagi.",
+  );

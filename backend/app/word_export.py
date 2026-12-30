@@ -1,13 +1,15 @@
 """Build a Word document from a template: real heading styles, automatic chapter numbers,
-a table of contents and page numbers. Nothing in it is invented: it holds the template's
-titles and, if wanted, its guidance in a separate style that is easy to remove."""
+a table of contents and page numbers. A template gives its titles and, if wanted, its guidance
+in a separate style that is easy to remove. A draft chapter also gives its text, in which
+every sentence that still needs a look is marked yellow."""
 
 import io
+from collections.abc import Callable
 
 import docx
 from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
@@ -22,7 +24,37 @@ NUMBERS = {
 NUMBERING_ID = 77
 
 
-def build(template: dict, guide: bool) -> bytes:
+def build_draft(template: dict, number: int | None, sections: list[dict], references: list[str]) -> bytes:
+    """One chapter. A section has a title, level, numbered, note, and paragraphs of
+    (text, doubt) pairs; doubt says what the user still has to look at, or is ""."""
+    listed = {"title": "Daftar Pustaka", "level": 1, "numbered": False}
+    titles = [{**listed, **section} for section in [*sections, listed]]
+    shown = {**template, "title": "", "cover": False, "sections": titles}
+    return build(shown, guide=False, start=number or 1, text=lambda document, section: _text(document, section, references))
+
+
+def _text(document, section: dict, references: list[str]) -> None:
+    if "note" not in section:  # The reference list.
+        for entry in references:
+            paragraph = document.add_paragraph(entry)
+            paragraph.paragraph_format.left_indent = Cm(1)
+            paragraph.paragraph_format.first_line_indent = Cm(-1)
+            paragraph.paragraph_format.space_after = Pt(6)
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        return
+    if section["note"]:
+        document.add_paragraph(section["note"], style=GUIDE_STYLE)
+    for sentences in section["paragraphs"]:
+        paragraph = document.add_paragraph()
+        paragraph.paragraph_format.first_line_indent = Cm(1.25)
+        for number, (text, doubt) in enumerate(sentences):
+            run = paragraph.add_run(f"{' ' if number else ''}{text}")
+            if doubt:
+                run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+                paragraph.add_run(f" [{doubt}]").font.highlight_color = WD_COLOR_INDEX.YELLOW
+
+
+def build(template: dict, guide: bool, start: int = 1, text: Callable | None = None) -> bytes:
     document = docx.Document()
     document.core_properties.author = ""
     document.core_properties.comments = ""
@@ -30,7 +62,7 @@ def build(template: dict, guide: bool) -> bytes:
     _styles(document, template)
     numbered = template["numbering"] in NUMBERS
     if numbered:
-        _numbering(document, template["numbering"])
+        _numbering(document, template["numbering"], start)
     _page(document.sections[0], template["format"])
 
     if template["cover"]:
@@ -65,6 +97,9 @@ def build(template: dict, guide: bool) -> bytes:
         elif chapter and template["numbering"] == "bab":
             heading.add_run().add_break()  # "BAB I" stands on a line of its own.
         heading.add_run(section["title"])
+        if text:
+            text(document, section)
+            continue
         if normalise(section["title"]) == "daftar isi":
             _contents(document, sections, template["numbering"])
             continue
@@ -130,13 +165,13 @@ def _font(style, name: str, size: float, bold: bool = False) -> None:
     fonts.set(qn("w:cs"), name)
 
 
-def _numbering(document, kind: str) -> None:
+def _numbering(document, kind: str, start: int) -> None:
     """Tie the numbers to the heading styles, so new headings number themselves."""
     levels = ""
     for level, (number, text) in enumerate(NUMBERS[kind]):
         alone = kind == "bab" and level == 0
         levels += (
-            f'<w:lvl w:ilvl="{level}"><w:start w:val="1"/><w:numFmt w:val="{number}"/>'
+            f'<w:lvl w:ilvl="{level}"><w:start w:val="{1 if level else start}"/><w:numFmt w:val="{number}"/>'
             f'<w:pStyle w:val="Heading{level + 1}"/>'
             # Without isLgl, subsections of BAB II would be numbered "II.1".
             + ("<w:isLgl/>" if level else "")

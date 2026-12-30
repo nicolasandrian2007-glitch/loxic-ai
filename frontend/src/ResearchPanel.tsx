@@ -248,7 +248,7 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
         cards(approved)
       ) : (
         <p className="mt-2 text-sm text-muted">
-          Belum ada. Hanya sumber yang Anda setujui yang nanti boleh dipakai saat menulis.
+          Belum ada. Hanya sumber yang Anda setujui yang boleh dipakai saat menulis draf.
         </p>
       )}
 

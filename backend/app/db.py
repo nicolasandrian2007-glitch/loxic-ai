@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -107,6 +107,34 @@ CREATE TABLE IF NOT EXISTS sources (
     accepted TEXT NOT NULL DEFAULT '[]',
     data TEXT NOT NULL,
     UNIQUE (project_id, key)
+);
+-- What is needed to cite a document, and whether drafts may use it. data holds the details.
+CREATE TABLE IF NOT EXISTS document_details (
+    folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    modified_ns INTEGER NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (folder_id, path)
+);
+-- One draft per chapter.
+CREATE TABLE IF NOT EXISTS drafts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    chapter TEXT NOT NULL,
+    data TEXT NOT NULL,
+    UNIQUE (project_id, chapter)
+);
+-- A passage of a document (folder_id and path) or an approved paper (paper is sources.key).
+-- data keeps the passage and the citation details, so a draft stays readable later.
+CREATE TABLE IF NOT EXISTS draft_sources (
+    draft_id INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+    number INTEGER NOT NULL,
+    folder_id INTEGER,
+    path TEXT,
+    paper TEXT,
+    data TEXT NOT NULL,
+    PRIMARY KEY (draft_id, number)
 );
 """
 

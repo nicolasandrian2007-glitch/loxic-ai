@@ -112,6 +112,7 @@ def delete_project(project_id: int) -> None:
     jobs.stop("chat", project_id)
     jobs.stop("template", project_id)
     jobs.stop("research", project_id)
+    jobs.stop("writing", project_id)
     index.forget_project(project_id)
 
 
