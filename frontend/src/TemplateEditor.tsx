@@ -57,14 +57,14 @@ function Guidance({ section }: { section: TemplateSection }) {
 export function SectionList({ template }: { template: Template }) {
   const numbers = numbersOf(template);
   return (
-    <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+    <ul className="mt-4 rows">
       {template.sections.map((section, index) => (
-        <li key={index} className="px-4 py-2 text-sm">
+        <li key={index} className="py-2! text-sm">
           <details className={INDENT[section.level]}>
-            <summary className="cursor-pointer break-words">
+            <summary className="break-words">
               {numbers[index]} {section.title}
             </summary>
-            <div className="mt-2">
+            <div className="mt-2 pl-6">
               <Guidance section={section} />
             </div>
           </details>
@@ -150,7 +150,7 @@ export default function TemplateEditor(props: Props) {
 
   return (
     <>
-      <label className="mt-4 block text-sm">
+      <label className="block text-sm">
         Judul dokumen
         <input
           className={`${field} mt-1 w-full`}
@@ -161,15 +161,17 @@ export default function TemplateEditor(props: Props) {
         />
       </label>
 
-      <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+      <ul className="mt-4 rows">
         {sections.map((section, index) => (
-          <li key={index} className="px-4 py-2 text-sm">
+          <li key={index} className="py-2! text-sm">
             <button
               className={`w-full cursor-pointer text-left break-words ${INDENT[section.level]}`}
               aria-expanded={open === index}
               onClick={() => setOpen(open === index ? null : index)}
             >
-              {numbers[index]} {section.title}
+              <span className={section.level === 1 ? "font-medium" : ""}>
+                {numbers[index]} {section.title}
+              </span>
               {!section.required && <span className="text-muted"> (bila perlu)</span>}
             </button>
             {open === index && (
@@ -190,7 +192,7 @@ export default function TemplateEditor(props: Props) {
       </ul>
 
       <details className="mt-4 text-sm">
-        <summary className="cursor-pointer">Format halaman</summary>
+        <summary className="font-medium">Format halaman</summary>
         <FormatEditor template={template} onChange={onChange} />
       </details>
 

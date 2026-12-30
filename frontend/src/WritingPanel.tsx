@@ -12,7 +12,7 @@ import {
 } from "./api";
 import DraftSources from "./DraftSources";
 import DraftView from "./DraftView";
-import { button, field, primaryButton } from "./ui";
+import { AiNotice, button, field, PageHead, primaryButton, Problem, Working } from "./ui";
 
 type Props = {
   projectId: number;
@@ -67,24 +67,27 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
   }
 
   if (writing === null) {
-    return error && <p role="alert" className="mt-8 text-sm text-bad">{error}</p>;
+    return error && <Problem>{error}</Problem>;
   }
   if (!writing.has_template) {
     return (
-      <div className="mt-8 flex items-center justify-between gap-4 text-sm">
-        <p>Pilih template dahulu, supaya susunan babnya diketahui.</p>
-        <button className={button} onClick={() => onShow("template")}>
-          Buka Template
-        </button>
-      </div>
+      <>
+        <PageHead title="Tulis">Menyusun draf bab dari sumber yang Anda pilih.</PageHead>
+        <div className="card flex items-center justify-between gap-4 p-4 text-sm">
+          <p>Pilih template dahulu, supaya susunan babnya diketahui.</p>
+          <button className={button} onClick={() => onShow("template")}>
+            Buka Template
+          </button>
+        </div>
+      </>
     );
   }
   if (writing.chapters.length === 0) {
     return (
-      <p className="mt-8 text-sm">
+      <PageHead title="Tulis">
         Tidak ada bab di template ini yang bisa ditulis dari sumber. Bab tentang metode, hasil, dan kesimpulan berisi
         data dan keputusan Anda sendiri.
-      </p>
+      </PageHead>
     );
   }
 
@@ -104,22 +107,14 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
   };
 
   return (
-    <section className="mt-8">
-      <h2 className="font-medium">Susun draf bab</h2>
-      <p className="mt-1 text-sm text-muted">
+    <section>
+      <PageHead title="Tulis">
         Draf disusun di komputer ini, hanya dari sumber yang Anda pilih. Kalimat yang belum terbukti ditandai. AI bisa
         salah paham, jadi baca sumbernya dan tulis ulang dengan kata-kata Anda sendiri.
-      </p>
-      {writing.ai === "no_ollama" && (
-        <p className="mt-3 text-sm text-bad">Ollama belum berjalan. Buka Ollama dari menu Start.</p>
-      )}
-      {writing.ai === "no_model" && (
-        <p className="mt-3 text-sm text-bad">
-          Model AI belum ada. Jalankan di terminal: <code>ollama pull {writing.model}</code>
-        </p>
-      )}
+      </PageHead>
+      <AiNotice ai={writing.ai} model={writing.model} />
 
-      <form onSubmit={submit} className="mt-4 space-y-4 text-sm">
+      <form onSubmit={submit} className="card grid gap-4 p-4 text-sm sm:grid-cols-2">
         <label className="block">
           Bab
           <select
@@ -137,11 +132,11 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
           </select>
         </label>
         {own.length > 0 && (
-          <p className="text-muted">
+          <p className="self-end text-muted">
             Tetap Anda tulis sendiri karena berisi keputusan atau data Anda: {own.map((section) => section.title).join(", ")}.
           </p>
         )}
-        <label className="block">
+        <label className="block sm:col-start-1">
           Judul dokumen
           <input
             className={`${field} mt-1 block w-full`}
@@ -165,26 +160,19 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
             onChange={(event) => setWish(event.target.value)}
           />
         </label>
-        <button className={primaryButton} disabled={blocked || !ready}>
-          {draft ? "Susun ulang draf" : "Susun draf"}
-        </button>
+        <div>
+          <button className={primaryButton} disabled={blocked || !ready}>
+            {draft ? "Susun ulang draf" : "Susun draf"}
+          </button>
+        </div>
       </form>
 
       {running && (
-        <div className="mt-6 flex items-center justify-between gap-4 text-sm">
-          <p role="status" className="min-w-0 break-words text-muted">
-            {writing.step || "Memulai"}…{writing.total > 1 && ` (${writing.done} dari ${writing.total})`}
-          </p>
-          <button className={button} onClick={() => run(() => stopWriting(projectId))}>
-            Hentikan
-          </button>
-        </div>
+        <Working onStop={() => run(() => stopWriting(projectId))}>
+          {writing.step || "Memulai"}…{writing.total > 1 && ` (${writing.done} dari ${writing.total})`}
+        </Working>
       )}
-      {(error ?? writing.error) && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error ?? writing.error}
-        </p>
-      )}
+      {(error ?? writing.error) && <Problem>{error ?? writing.error}</Problem>}
 
       <DraftSources
         projectId={projectId}
@@ -200,6 +188,8 @@ export default function WritingPanel({ projectId, onOpen, onShow }: Props) {
           key={draft.id}
           projectId={projectId}
           draft={draft}
+          numbering={writing.numbering}
+          font={writing.font}
           disabled={blocked}
           ready={ready}
           modeName={MODES[draft.mode].name}

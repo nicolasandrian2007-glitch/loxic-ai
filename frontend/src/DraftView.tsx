@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Download, Trash2 } from "lucide-react";
 import {
   changeSentence,
   downloadDraft,
@@ -9,8 +10,9 @@ import {
   type DraftSection,
   type DraftSentence,
   type DraftSource,
+  type Writing,
 } from "./api";
-import { button, field, placeOf } from "./ui";
+import { button, field, placeOf, quietButton } from "./ui";
 
 const PROBLEMS: Record<NonNullable<DraftSentence["problem"]>, string> = {
   quote: "Perlu dicek: kutipannya tidak ditemukan di sumber.",
@@ -28,6 +30,8 @@ const NOTES: Record<DraftSentence["notes"][number], string> = {
 type Props = {
   projectId: number;
   draft: Draft;
+  numbering: Writing["numbering"];
+  font: Writing["font"];
   disabled: boolean;
   ready: boolean;
   modeName: string;
@@ -39,10 +43,30 @@ type Props = {
 const isOpen = (sentence: DraftSentence) =>
   sentence.problem !== null && (!sentence.confirmed || sentence.problem === "withdrawn");
 
-/** One drafted chapter. A click on a sentence shows its proof and what can be done with it. */
-export default function DraftView({ projectId, draft, disabled, ready, modeName, onRun, onOpen, onDelete }: Props) {
+const roman = (number: number) =>
+  ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][number % 10].replace(/^/, "X".repeat(Math.floor(number / 10)));
+
+/** "2.1" for each section below the chapter title, as Word will number them. */
+function numbersOf(draft: Draft, numbering: Props["numbering"]): string[] {
+  let second = 0;
+  let third = 0;
+  return draft.sections.map((section) => {
+    if (section.level === 1 || !section.numbered || draft.number === null || numbering === "tanpa") return "";
+    if (section.level === 2) {
+      third = 0;
+      return `${draft.number}.${++second} `;
+    }
+    return `${draft.number}.${second}.${++third} `;
+  });
+}
+
+/** One drafted chapter, on a page as Word will show it. A click on a sentence shows its proof and what can be done with it. */
+export default function DraftView(props: Props) {
+  const { projectId, draft, numbering, disabled, ready, onRun, onOpen } = props;
   const [style, setStyle] = useState<CitationStyle>(() => (localStorage.getItem("citation-style") === "ieee" ? "ieee" : "apa"));
   const [selected, setSelected] = useState<number | null>(null);
+
+  const numbers = numbersOf(draft, numbering);
 
   const choose = (next: CitationStyle) => {
     setStyle(next);
@@ -53,69 +77,81 @@ export default function DraftView({ projectId, draft, disabled, ready, modeName,
 
   return (
     <article className="mt-10">
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <h2 className="mr-auto text-xl font-semibold">
-          {draft.number !== null && `${draft.number}. `}
-          {draft.title}
-        </h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <h2 className="mr-auto text-xl">Draf {draft.title}</h2>
         <label>
           Gaya sitasi{" "}
-          <select className={field} value={style} onChange={(event) => choose(event.target.value as CitationStyle)}>
+          <select className={`${field} ml-1`} value={style} onChange={(event) => choose(event.target.value as CitationStyle)}>
             <option value="apa">APA</option>
             <option value="ieee">IEEE</option>
           </select>
         </label>
         <button className={button} disabled={disabled} onClick={() => onRun(() => downloadDraft(projectId, draft, style))}>
+          <Download aria-hidden="true" className="size-4" strokeWidth={1.5} />
           Unduh Word
         </button>
-        <button className={button} disabled={disabled} onClick={onDelete}>
+        <button className={quietButton} disabled={disabled} onClick={props.onDelete}>
+          <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
           Hapus draf
         </button>
       </div>
-      <p className="mt-2 text-sm break-words text-muted">
-        Untuk “{draft.document}”. Mode sumber: {modeName.toLowerCase()}.
+      <p className="mt-1 text-sm break-words text-muted">
+        Untuk “{draft.document}”. Mode sumber: {props.modeName.toLowerCase()}.
       </p>
       <p className={`mt-1 text-sm ${draft.open > 0 ? "text-bad" : "text-ok"}`}>
         {draft.open > 0
-          ? `${draft.open} dari ${draft.sentences} kalimat belum terbukti dan digarisbawahi.`
+          ? `${draft.open} dari ${draft.sentences} kalimat belum terbukti dan digarisbawahi merah.`
           : `Semua ${draft.sentences} kalimat punya sumber atau sudah Anda periksa.`}{" "}
         <span className="text-muted">Klik sebuah kalimat untuk melihat buktinya.</span>
       </p>
 
-      {draft.sections.map((section, position) => (
-        <Section
-          key={position}
-          section={section}
-          sources={draft.sources}
-          style={style}
-          selected={selected}
-          disabled={disabled}
-          ready={ready}
-          onSelect={(id) => setSelected(selected === id ? null : id)}
-          onAct={act}
-          onOpen={onOpen}
-          onRewrite={(wish) => onRun(() => rewriteSection(projectId, draft.id, position, wish))}
-        />
-      ))}
+      {/* As wide as A4 on screen, with the wider left margin of a bound thesis. */}
+      <div
+        className="paper mt-6 max-w-[794px] rounded-sm px-6 py-12 font-paper text-[17px] leading-7 sm:py-20 sm:pr-16 sm:pl-24"
+        style={{ fontFamily: `"${props.font}", var(--font-paper)` }}
+      >
+        <h3 className="text-center leading-7 font-bold uppercase">
+          {draft.number !== null && numbering === "bab" && <span className="block">Bab {roman(draft.number)}</span>}
+          {draft.number !== null && numbering === "angka" && `${draft.number}. `}
+          {draft.title}
+        </h3>
+        {draft.sections.map((section, position) => (
+          <Section
+            key={position}
+            section={section}
+            number={numbers[position]}
+            sources={draft.sources}
+            style={style}
+            selected={selected}
+            disabled={disabled}
+            ready={ready}
+            onSelect={(id) => setSelected(selected === id ? null : id)}
+            onAct={act}
+            onOpen={onOpen}
+            onRewrite={(wish) => onRun(() => rewriteSection(projectId, draft.id, position, wish))}
+          />
+        ))}
 
-      {draft.references[style].length > 0 && (
-        <>
-          <h3 className="mt-8 font-medium">Daftar Pustaka</h3>
-          <ol className="mt-2 space-y-2 text-sm">
-            {draft.references[style].map((entry) => (
-              <li key={entry} className="pl-6 -indent-6 break-words">
-                {entry}
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
+        {draft.references[style].length > 0 && (
+          <>
+            <h3 className="mt-16 text-center font-bold uppercase">Daftar Pustaka</h3>
+            <ol className="mt-6 space-y-3 leading-6">
+              {draft.references[style].map((entry) => (
+                <li key={entry} className="pl-8 -indent-8 break-words">
+                  {entry}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
     </article>
   );
 }
 
 type SectionProps = {
   section: DraftSection;
+  number: string;
   sources: DraftSource[];
   style: CitationStyle;
   selected: number | null;
@@ -127,33 +163,34 @@ type SectionProps = {
   onRewrite: (wish: string) => void;
 };
 
-function Section({ section, sources, style, selected, disabled, ready, onSelect, onAct, onOpen, onRewrite }: SectionProps) {
+function Section({ section, number, sources, style, selected, disabled, ready, onSelect, onAct, onOpen, onRewrite }: SectionProps) {
   const [wish, setWish] = useState("");
   const mark = (sentence: DraftSentence) => sources.find((source) => source.number === sentence.source)?.citation[style];
 
   return (
     <section className={section.level === 3 ? "mt-6" : "mt-8"}>
       {section.level > 1 && (
-        <h3 className={section.level === 2 ? "text-lg font-medium" : "font-medium"}>
+        <h3 className="font-bold text-pretty">
+          {number}
           {section.title}
-          {section.by_ai && <span className="text-sm font-normal text-muted"> (subbab usulan AI)</span>}
+          {section.by_ai && <span className="font-sans text-sm font-normal text-muted"> (subbab usulan AI)</span>}
         </h3>
       )}
       {section.state === "own" && (
-        <div className="mt-1 text-sm text-muted">
+        <div className="mt-2 font-sans text-sm text-muted">
           <p>Anda tulis sendiri, karena berisi keputusan atau data Anda.</p>
           {section.contents.length > 0 && <p className="mt-1">Yang perlu ada: {section.contents.join("; ")}.</p>}
         </div>
       )}
       {section.state === "empty" && (
-        <p className="mt-1 text-sm text-bad">Belum ada sumber yang cocok, jadi bagian ini tidak ditulis.</p>
+        <p className="mt-2 font-sans text-sm text-bad">Belum ada sumber yang cocok, jadi bagian ini tidak ditulis.</p>
       )}
 
       {section.paragraphs.map((paragraph) => {
         const open = paragraph.find((sentence) => sentence.id === selected);
         return (
-          <div key={paragraph[0].id} className="mt-3">
-            <p className="leading-relaxed break-words">
+          <div key={paragraph[0].id} className="relative mt-3">
+            <p className="indent-10 break-words">
               {paragraph.map((sentence) => {
                 const cited = mark(sentence);
                 return (
@@ -162,7 +199,7 @@ function Section({ section, sources, style, selected, disabled, ready, onSelect,
                     <span
                       role="button"
                       tabIndex={0}
-                      className={`cursor-pointer hover:bg-line ${sentence.id === selected ? "bg-line" : ""} ${
+                      className={`cursor-pointer rounded-xs box-decoration-clone py-1 transition-colors ${sentence.id === selected ? (isOpen(sentence) ? "bg-raised" : "bg-mark") : "hover:bg-raised"} ${
                         isOpen(sentence) ? "underline decoration-bad decoration-wavy underline-offset-4" : ""
                       }`}
                       aria-expanded={sentence.id === selected}
@@ -195,11 +232,11 @@ function Section({ section, sources, style, selected, disabled, ready, onSelect,
       })}
 
       {section.missing.length > 0 && (
-        <p className="mt-3 text-sm text-muted">Mungkin belum dibahas: {section.missing.join("; ")}.</p>
+        <p className="mt-4 font-sans text-sm text-muted">Mungkin belum dibahas: {section.missing.join("; ")}.</p>
       )}
       {(section.state === "text" || section.state === "empty") && (
-        <details className="mt-2 text-sm">
-          <summary className="cursor-pointer text-muted">Tulis ulang bagian ini</summary>
+        <details className="mt-3 font-sans text-sm">
+          <summary className="text-muted">Tulis ulang bagian ini</summary>
           <form
             className="mt-2 flex gap-3"
             onSubmit={(event: FormEvent) => {
@@ -239,7 +276,8 @@ function Proof({ sentence, source, disabled, ready, onAct, onOpen }: ProofProps)
   const place = source?.place;
 
   return (
-    <div className="mt-2 rounded-lg bg-panel px-4 py-3 text-sm">
+    // Beside the sentence, like a note in the margin; below it when the window is too narrow.
+    <div className="paper z-10 my-3 rounded-lg border border-line p-4 font-sans text-sm min-[1480px]:absolute min-[1480px]:top-0 min-[1480px]:left-[calc(100%+88px)] min-[1480px]:my-0 min-[1480px]:w-[288px]">
       {sentence.problem && (
         <p className={isOpen(sentence) ? "text-bad" : "text-muted"}>
           {PROBLEMS[sentence.problem]}
@@ -254,7 +292,9 @@ function Proof({ sentence, source, disabled, ready, onAct, onOpen }: ProofProps)
       {source && (
         <>
           {sentence.problem !== "quote" && sentence.quote && (
-            <blockquote className="mt-2 border-l border-line pl-3 break-words whitespace-pre-line">{sentence.quote}</blockquote>
+            <blockquote className="mt-2 leading-6 break-words whitespace-pre-line first:mt-0">
+              <span className="marked">{sentence.quote}</span>
+            </blockquote>
           )}
           <p className="mt-2 break-words text-muted">
             {place ? `${place.path}, ${placeOf(place)}` : `${source.title}, abstrak`}

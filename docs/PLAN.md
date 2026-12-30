@@ -17,8 +17,10 @@ One part at a time. A part is finished when its "done when" test passes.
 | 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | Next |
 | 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
 
-**UI redesign:** after Part 10, once the important features work, run the `unslop` skill
-over the whole interface so it does not look AI-generated. Until then, keep the UI plain.
+**UI redesign:** done after Part 10 with the `unslop` skill. Neutral greys carry the interface;
+the green highlighter means "proven" or "an agent is at work", and the red pen "not proven" or
+"needs you". A draft is shown as an A4 page with the template's font and numbers. Light or dark
+follows Windows. Fonts and icons are bundled, so nothing is loaded from the internet.
 
 Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
 

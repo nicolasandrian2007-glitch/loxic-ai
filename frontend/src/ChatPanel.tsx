@@ -11,7 +11,7 @@ import {
   type ChatSource,
   type Folder,
 } from "./api";
-import { button, field, placeOf, primaryButton } from "./ui";
+import { AiNotice, button, field, PageHead, placeOf, primaryButton, Problem, quietButton, Working } from "./ui";
 
 const PROBLEMS = {
   quote: "Perlu dicek: kutipannya tidak ditemukan di sumber ini.",
@@ -92,34 +92,28 @@ export default function ChatPanel({ projectId, folders, moves, onOpen, onShowDoc
   };
 
   if (chat === null) {
-    return error && <p role="alert" className="mt-8 text-sm text-bad">{error}</p>;
+    return error && <Problem>{error}</Problem>;
   }
 
   return (
-    <section className="mt-8">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-medium">Tanya dokumen</h2>
-        {count > 0 && (
-          <button className={button} onClick={clear} disabled={busy || running}>
-            Hapus percakapan
-          </button>
-        )}
-      </div>
-      <p className="mt-1 text-sm text-muted">
+    <section>
+      <PageHead
+        title="Tanya"
+        action={
+          count > 0 && (
+            <button className={quietButton} onClick={clear} disabled={busy || running}>
+              Hapus percakapan
+            </button>
+          )
+        }
+      >
         Jawaban hanya diambil dari dokumen di proyek ini dan disusun di komputer ini. AI bisa salah paham, jadi buka
         sumbernya sebelum Anda mengutip.
-      </p>
+      </PageHead>
 
-      {chat.ai === "no_ollama" && (
-        <p className="mt-3 text-sm text-bad">Ollama belum berjalan. Buka Ollama dari menu Start.</p>
-      )}
-      {chat.ai === "no_model" && (
-        <p className="mt-3 text-sm text-bad">
-          Model AI belum ada. Jalankan di terminal: <code>ollama pull {chat.model}</code>
-        </p>
-      )}
+      <AiNotice ai={chat.ai} model={chat.model} />
       {chat.files === 0 && (
-        <div className="mt-4 flex items-center justify-between gap-4 text-sm">
+        <div className="card mt-4 flex items-center justify-between gap-4 p-4 text-sm">
           <p>Belum ada dokumen yang dibaca, jadi belum ada yang bisa ditanyakan.</p>
           <button className={button} onClick={onShowDocuments}>
             Buka Dokumen
@@ -127,7 +121,7 @@ export default function ChatPanel({ projectId, folders, moves, onOpen, onShowDoc
         </div>
       )}
 
-      <ol className="mt-6 space-y-6" aria-live="polite">
+      <ol className="mt-6 space-y-8" aria-live="polite">
         {chat.messages.map((message) => (
           <li key={message.id}>
             <Message message={message} onOpen={onOpen} />
@@ -135,22 +129,11 @@ export default function ChatPanel({ projectId, folders, moves, onOpen, onShowDoc
         ))}
       </ol>
       {running && (
-        <div className="mt-6 flex items-center justify-between gap-4 text-sm">
-          <p role="status" className="text-muted">
-            {chat.step || "Memulai"}…
-          </p>
-          <button className={button} onClick={() => run(() => stopChat(projectId))}>
-            Hentikan
-          </button>
-        </div>
+        <Working onStop={() => run(() => stopChat(projectId))}>{chat.step || "Memulai"}…</Working>
       )}
-      {(error ?? chat.error) && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error ?? chat.error}
-        </p>
-      )}
+      {(error ?? chat.error) && <Problem>{error ?? chat.error}</Problem>}
 
-      <form onSubmit={submit} className="mt-6 flex gap-3">
+      <form onSubmit={submit} className="sticky bottom-0 mt-6 flex gap-3 bg-page py-4">
         <input
           className={`${field} min-w-0 flex-1`}
           aria-label="Pertanyaan Anda"
@@ -172,11 +155,11 @@ export default function ChatPanel({ projectId, folders, moves, onOpen, onShowDoc
 
 function Message({ message, onOpen }: { message: ChatMessage; onOpen: (source: ChatSource) => void }) {
   if (message.role === "user") {
-    return <p className="rounded-lg bg-panel px-4 py-3 break-words whitespace-pre-line">{message.text}</p>;
+    return <p className="ml-auto w-fit max-w-[85%] rounded-xl bg-raised px-4 py-3 break-words whitespace-pre-line">{message.text}</p>;
   }
   if (message.kind !== "answer") {
     return (
-      <p className={`leading-relaxed break-words whitespace-pre-line ${message.kind === "error" ? "text-bad" : ""}`}>
+      <p className={`max-w-[70ch] leading-6 break-words whitespace-pre-line ${message.kind === "error" ? "text-bad" : ""}`}>
         {message.text}
       </p>
     );
@@ -189,7 +172,7 @@ function Message({ message, onOpen }: { message: ChatMessage; onOpen: (source: C
           const source = message.sources.find((candidate) => candidate.number === statement.source)!;
           return (
             <li key={index}>
-              <p className="leading-relaxed break-words">
+              <p className="max-w-[70ch] leading-6 break-words">
                 {statement.text}{" "}
                 <button
                   className="cursor-pointer text-sm text-muted hover:text-text disabled:cursor-default"
@@ -204,8 +187,8 @@ function Message({ message, onOpen }: { message: ChatMessage; onOpen: (source: C
               {statement.problem !== "quote" && (
                 <details className="mt-1 text-sm text-muted" open={statement.problem !== null}>
                   <summary className="cursor-pointer">Kutipan asli</summary>
-                  <blockquote className="mt-1 border-l border-line pl-3 break-words whitespace-pre-line">
-                    {statement.quote}
+                  <blockquote className="mt-2 ml-7 break-words whitespace-pre-line">
+                    <span className="marked">{statement.quote}</span>
                   </blockquote>
                 </details>
               )}
@@ -218,7 +201,7 @@ function Message({ message, onOpen }: { message: ChatMessage; onOpen: (source: C
           <li key={source.number} className="break-words">
             [{source.number}]{" "}
             {source.available ? (
-              <button className="cursor-pointer text-left break-all hover:underline" onClick={() => onOpen(source)}>
+              <button className="link text-left break-all" onClick={() => onOpen(source)}>
                 {source.path}
               </button>
             ) : (

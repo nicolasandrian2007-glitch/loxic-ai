@@ -43,9 +43,9 @@ export default function StructureResult({ check, onOpen }: Props) {
         {misplaced > 0 && ` ${misplaced} letaknya berbeda.`}
       </p>
       {check.note && <p className="mt-1 text-bad">{check.note}</p>}
-      <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+      <ul className="mt-4 rows">
         {check.items.map((item, index) => (
-          <li key={index} className="flex items-start justify-between gap-4 px-4 py-2">
+          <li key={index} className="flex items-start justify-between gap-4 py-2!">
             <span className={`break-words ${item.level === 2 ? "pl-6" : item.level === 3 ? "pl-12" : ""}`}>
               {item.title}
               {item.found && item.found.title.toLowerCase() !== item.title.toLowerCase() && (
@@ -59,7 +59,7 @@ export default function StructureResult({ check, onOpen }: Props) {
               <span className={needsWork(item) ? "text-bad" : "text-muted"}>{stateOf(item)}</span>
               {item.found && (
                 <button
-                  className="cursor-pointer underline hover:text-white"
+                  className="link"
                   aria-label={`Buka ${item.found.title} di draf`}
                   onClick={() => open(item.found!)}
                 >
@@ -72,12 +72,12 @@ export default function StructureResult({ check, onOpen }: Props) {
       </ul>
       {check.extra.length > 0 && (
         <details className="mt-4">
-          <summary className="cursor-pointer">{check.extra.length} judul di draf yang tidak ada di template</summary>
-          <p className="mt-2 text-muted">Ini belum tentu salah. Pastikan saja letaknya memang Anda maksudkan.</p>
-          <ul className="mt-2 space-y-1">
+          <summary>{check.extra.length} judul di draf yang tidak ada di template</summary>
+          <p className="mt-2 pl-6 text-muted">Ini belum tentu salah. Pastikan saja letaknya memang Anda maksudkan.</p>
+          <ul className="mt-2 space-y-1 pl-6">
             {check.extra.map((heading, index) => (
               <li key={index}>
-                <button className="cursor-pointer text-left break-words hover:underline" onClick={() => open(heading)}>
+                <button className="link text-left break-words" onClick={() => open(heading)}>
                   {heading.title}
                 </button>
               </li>

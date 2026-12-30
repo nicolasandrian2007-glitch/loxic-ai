@@ -15,7 +15,7 @@ import {
   type TidyPlan,
   type TidyStatus,
 } from "./api";
-import { button, field, primaryButton } from "./ui";
+import { button, field, primaryButton, Problem, quietButton } from "./ui";
 
 const RELEVANCE = { relevan: "Relevan", ragu: "Belum pasti", tidak_relevan: "Tidak relevan" } as const;
 const dateFormat = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" });
@@ -63,7 +63,7 @@ export default function TidyPanel({ projectId, folder, path, onMoved }: Props) {
   }
 
   if (status === null) {
-    return error && <p role="alert" className="mt-4 text-sm text-bad">{error}</p>;
+    return error && <Problem>{error}</Problem>;
   }
 
   const plans = status.plans.filter((plan) => plan.root === folder.path);
@@ -97,11 +97,7 @@ export default function TidyPanel({ projectId, folder, path, onMoved }: Props) {
           Model AI untuk merapikan belum ada. Jalankan di terminal: <code>ollama pull {status.model}</code>
         </p>
       )}
-      {(error ?? status.error) && (
-        <p role="alert" className="mt-3 text-sm text-bad">
-          {error ?? status.error}
-        </p>
-      )}
+      {(error ?? status.error) && <Problem>{error ?? status.error}</Problem>}
 
       {proposal && !running && (
         <Proposal
@@ -128,7 +124,7 @@ export default function TidyPanel({ projectId, folder, path, onMoved }: Props) {
 
       {history.length > 0 && (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-muted">Riwayat pemindahan</summary>
+          <summary className="text-muted">Riwayat pemindahan</summary>
           {history.map((plan) => (
             <div key={plan.id} className="mt-3 border-t border-line pt-3">
               <div className="flex items-center justify-between gap-4">
@@ -145,12 +141,12 @@ export default function TidyPanel({ projectId, folder, path, onMoved }: Props) {
                 {plan.items
                   .filter((item) => item.state === "moved" || item.state === "moving")
                   .map((item) => (
-                    <li key={item.id} className="flex items-center justify-between gap-4 py-2">
+                    <li key={item.id} className="flex items-center justify-between gap-4 py-1">
                       <span className="min-w-0 break-words">
                         {item.source} <span className="text-muted">ke {item.target}</span>
                       </span>
                       <button
-                        className="cursor-pointer text-muted hover:text-text"
+                        className={quietButton}
                         aria-label={`Kembalikan ${nameOf(item.source)}`}
                         disabled={busy || running}
                         onClick={() => run(() => undoTidy(projectId, plan.id, item.id), true)}
@@ -189,7 +185,7 @@ function Proposal({ plan, busy, onChange, onDiscard, onApply }: ProposalProps) {
   const approved = plan.items.filter((item) => checked.has(item.id));
 
   return (
-    <div className="mt-4 rounded-lg border border-line">
+    <div className="card mt-4">
       <h3 className="px-4 pt-4 font-medium">Usulan untuk {plan.base || "folder ini"}</h3>
       <ul className="mt-2 divide-y divide-line">
         {plan.items.map((item) => (
@@ -203,7 +199,7 @@ function Proposal({ plan, busy, onChange, onDiscard, onApply }: ProposalProps) {
             />
             <div className="min-w-0 flex-1">
               <p className="font-medium break-words">{nameOf(item.source)}</p>
-              <p className="mt-0.5 break-words text-muted">
+              <p className="mt-1 break-words text-muted">
                 {RELEVANCE[item.relevance]}. {item.reason}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -233,7 +229,7 @@ function Proposal({ plan, busy, onChange, onDiscard, onApply }: ProposalProps) {
                   }
                 />
               </div>
-              <p className="mt-2 break-words text-muted">Dipindahkan ke {item.target}</p>
+              <p className="mt-3 break-words text-muted">Dipindahkan ke <span className="marked">{item.target}</span></p>
             </div>
           </li>
         ))}

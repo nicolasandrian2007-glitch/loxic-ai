@@ -21,13 +21,12 @@ type Props = {
 export default function SourceCard({ source, disabled, onDecide }: Props) {
   const authors =
     source.authors.length > 4 ? `${source.authors.slice(0, 3).join("; ")}; dan lainnya` : source.authors.join("; ");
-  const link = "underline underline-offset-2 hover:text-muted";
   // Something that came up after the user approved, such as a retraction.
   const fresh = source.issues.filter((issue) => !source.accepted.includes(issue));
 
   return (
-    <li className="py-4 text-sm">
-      <p className="text-base break-words">{source.title}</p>
+    <li className="py-4! text-sm">
+      <p className="text-[15px] font-medium break-words">{source.title}</p>
       <p className="mt-1 break-words text-muted">
         {[authors || "Penulis tidak tercatat", source.year ?? "tahun tidak tercatat", source.venue, SOURCE_KINDS[source.kind]]
           .filter(Boolean)
@@ -50,8 +49,8 @@ export default function SourceCard({ source, disabled, onDecide }: Props) {
       )}
       {source.abstract ? (
         <details className="mt-2">
-          <summary className="cursor-pointer text-muted">Abstrak</summary>
-          <p className="mt-1 leading-relaxed break-words">{source.abstract}</p>
+          <summary className="text-muted">Abstrak</summary>
+          <p className="mt-2 max-w-[70ch] pl-6 leading-6 break-words">{source.abstract}</p>
         </details>
       ) : (
         <p className="mt-2 text-muted">Abstraknya tidak ada di katalog.</p>
@@ -78,12 +77,12 @@ export default function SourceCard({ source, disabled, onDecide }: Props) {
           </button>
         )}
         {source.url && (
-          <a className={link} href={source.url} target="_blank" rel="noopener noreferrer">
+          <a className="link" href={source.url} target="_blank" rel="noopener noreferrer">
             Buka halamannya
           </a>
         )}
         {source.pdf_url && (
-          <a className={link} href={source.pdf_url} target="_blank" rel="noopener noreferrer">
+          <a className="link" href={source.pdf_url} target="_blank" rel="noopener noreferrer">
             Baca gratis
           </a>
         )}

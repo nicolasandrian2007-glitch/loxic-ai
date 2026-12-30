@@ -17,7 +17,7 @@ import {
   type SourceKind,
 } from "./api";
 import SourceCard from "./SourceCard";
-import { button, field, primaryButton } from "./ui";
+import { AiNotice, button, field, PageHead, primaryButton, Problem, Working } from "./ui";
 
 const STATUSES: Record<CheckedReference["status"], string> = {
   match: "Ditemukan dan cocok",
@@ -69,7 +69,7 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
   }
 
   if (research === null) {
-    return error && <p role="alert" className="mt-8 text-sm text-bad">{error}</p>;
+    return error && <Problem>{error}</Problem>;
   }
 
   const { settings, found, approved, rejected } = research;
@@ -95,7 +95,7 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
     run(() => decideSource(projectId, source.id, state, state === "approved" ? issues : []));
   };
   const cards = (sources: PaperSource[]) => (
-    <ol className="mt-2 divide-y divide-line border-y border-line">
+    <ol className="mt-2 rows">
       {sources.map((source) => (
         <SourceCard key={source.id} source={source} disabled={busy || running} onDecide={decide} />
       ))}
@@ -103,12 +103,13 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
   );
 
   return (
-    <section className="mt-8">
+    <section>
+      <PageHead title="Sumber">Hanya sumber yang Anda setujui yang boleh dipakai saat menulis draf.</PageHead>
       <h2 className="font-medium">Dari mana sumber boleh diambil</h2>
-      <fieldset className="mt-3 space-y-2" disabled={busy}>
+      <fieldset className="rows mt-3 grid sm:grid-cols-3 [&>label+label]:border-t [&>label+label]:border-line sm:[&>label+label]:border-t-0 sm:[&>label+label]:border-l" disabled={busy}>
         <legend className="sr-only">Mode sumber</legend>
         {(Object.keys(MODES) as (keyof typeof MODES)[]).map((mode) => (
-          <label key={mode} className="flex cursor-pointer gap-3 text-sm">
+          <label key={mode} className="flex cursor-pointer gap-3 p-4 text-sm transition-colors hover:bg-raised">
             <input
               type="radio"
               name="mode"
@@ -128,18 +129,11 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
         <>
           <Rules key={JSON.stringify(settings.rules)} settings={settings} disabled={busy} onSave={save} />
 
-          <h2 className="mt-8 font-medium">Cari jurnal</h2>
+          <h2 className="mt-10 font-medium">Cari jurnal</h2>
           <p className="mt-1 text-sm text-muted">
             Hanya kata kunci yang dikirim ke Crossref, OpenAlex, dan DOAJ. Isi dokumen Anda tidak ikut terkirim.
           </p>
-          {research.ai === "no_ollama" && (
-            <p className="mt-3 text-sm text-bad">Ollama belum berjalan. Buka Ollama dari menu Start.</p>
-          )}
-          {research.ai === "no_model" && (
-            <p className="mt-3 text-sm text-bad">
-              Model AI belum ada. Jalankan di terminal: <code>ollama pull {research.model}</code>
-            </p>
-          )}
+          <AiNotice ai={research.ai} model={research.model} />
           <form onSubmit={search} className="mt-3 flex gap-3">
             <input
               className={`${field} min-w-0 flex-1`}
@@ -157,8 +151,8 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
           </form>
 
           <details className="mt-6">
-            <summary className="cursor-pointer font-medium">Periksa referensi yang sudah ada</summary>
-            <form onSubmit={check} className="mt-2">
+            <summary className="font-medium">Periksa referensi yang sudah ada</summary>
+            <form onSubmit={check} className="mt-2 pl-6">
               <p className="text-sm text-muted">
                 Tempelkan DOI atau daftar pustaka, satu referensi per baris, paling banyak 30. Teks yang Anda tempel
                 dikirim ke katalog untuk dicocokkan.
@@ -181,23 +175,12 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
       )}
 
       {running && (
-        <div className="mt-6 flex items-center justify-between gap-4 text-sm">
-          <p role="status" className="text-muted">
-            {research.step || "Memulai"}…
-          </p>
-          <button className={button} onClick={() => run(() => stopResearch(projectId))}>
-            Hentikan
-          </button>
-        </div>
+        <Working onStop={() => run(() => stopResearch(projectId))}>{research.step || "Memulai"}…</Working>
       )}
-      {(error ?? research.error) && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error ?? research.error}
-        </p>
-      )}
+      {(error ?? research.error) && <Problem>{error ?? research.error}</Problem>}
 
       {last && !running && (
-        <div className="mt-8">
+        <div className="mt-10">
           <h2 className="font-medium break-words">
             {last.kind === "search" ? `Hasil untuk “${last.topic}”` : "Hasil pemeriksaan referensi"}
           </h2>
@@ -236,7 +219,7 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
         </div>
       )}
 
-      <div className="mt-8 flex items-center justify-between gap-4">
+      <div className="mt-10 flex items-center justify-between gap-4">
         <h2 className="font-medium">Sumber yang disetujui ({approved.length})</h2>
         {approved.length > 0 && (
           <button className={button} onClick={() => run(() => downloadSources(projectId))} disabled={busy}>
@@ -248,13 +231,13 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
         cards(approved)
       ) : (
         <p className="mt-2 text-sm text-muted">
-          Belum ada. Hanya sumber yang Anda setujui yang boleh dipakai saat menulis draf.
+          Belum ada sumber yang Anda setujui.
         </p>
       )}
 
       {rejected.length > 0 && (
         <details className="mt-6">
-          <summary className="cursor-pointer text-sm text-muted">{rejected.length} sumber ditolak</summary>
+          <summary className="text-sm text-muted">{rejected.length} sumber ditolak</summary>
           {cards(rejected)}
         </details>
       )}
@@ -265,12 +248,12 @@ export default function ResearchPanel({ projectId }: { projectId: number }) {
 function References({ references }: { references: CheckedReference[] }) {
   return (
     <>
-      <ol className="mt-3 divide-y divide-line border-y border-line text-sm">
+      <ol className="mt-3 rows text-sm">
         {references.map((reference, number) => (
-          <li key={number} className="py-3">
+          <li key={number}>
             <p className={reference.status === "match" ? "" : "text-bad"}>{STATUSES[reference.status]}</p>
             {reference.differences.length > 0 && (
-              <p className="mt-0.5 break-words">{reference.differences.join("; ")}.</p>
+              <p className="mt-1 break-words">{reference.differences.join("; ")}.</p>
             )}
             <p className="mt-1 break-words text-muted">{reference.text}</p>
           </li>
@@ -302,9 +285,9 @@ function Rules({ settings, disabled, onSave }: RulesProps) {
 
   return (
     <details className="mt-6">
-      <summary className="cursor-pointer font-medium">Kriteria sumber</summary>
+      <summary className="font-medium">Kriteria sumber</summary>
       <form
-        className="mt-2 space-y-4 text-sm"
+        className="mt-2 space-y-4 pl-6 text-sm"
         onSubmit={(event) => {
           event.preventDefault();
           onSave({ ...settings, rules });

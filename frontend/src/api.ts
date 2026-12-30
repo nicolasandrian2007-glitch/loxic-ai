@@ -455,6 +455,8 @@ export type Writing = {
   error: string | null;
   mode: ResearchSettings["mode"];
   has_template: boolean;
+  numbering: keyof typeof NUMBERINGS;
+  font: TemplateFormat["font"];
   document: string;
   chapters: Chapter[];
   documents: WritingDocument[];

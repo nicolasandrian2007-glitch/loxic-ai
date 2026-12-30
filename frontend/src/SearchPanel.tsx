@@ -9,12 +9,12 @@ import {
   type IndexStatus,
   type SearchResult,
 } from "./api";
-import { button, field, placeOf, primaryButton } from "./ui";
+import { AiNotice, button, field, placeOf, primaryButton, Problem } from "./ui";
 
-type Props = { projectId: number; folders: Folder[]; moves: number; onOpen: (result: SearchResult) => void };
+type Props = { projectId: number; folders: Folder[]; moves: number; shown: boolean; onOpen: (result: SearchResult) => void };
 
 /** Read documents into the search index, and search them by meaning. */
-export default function SearchPanel({ projectId, folders, moves, onOpen }: Props) {
+export default function SearchPanel({ projectId, folders, moves, shown, onOpen }: Props) {
   const [index, setIndex] = useState<IndexStatus | null>(null);
   const [question, setQuestion] = useState("");
   const [results, setResults] = useState<SearchResult[] | null>(null);
@@ -36,6 +36,11 @@ export default function SearchPanel({ projectId, folders, moves, onOpen }: Props
     refresh(controller.signal);
     return () => controller.abort();
   }, [refresh, folders, moves]);
+
+  // Another agent may have read documents while a different tab was open.
+  useEffect(() => {
+    if (shown) refresh();
+  }, [shown, refresh]);
 
   const running = index?.running ?? false;
   const ready = index?.ai === "ready";
@@ -71,20 +76,13 @@ export default function SearchPanel({ projectId, folders, moves, onOpen }: Props
   }
 
   if (index === null) {
-    return error && <p role="alert" className="mt-8 text-sm text-bad">{error}</p>;
+    return error && <Problem>{error}</Problem>;
   }
 
   return (
-    <section className="mt-8">
+    <section className="mt-10">
       <h2 className="font-medium">Cari di dokumen</h2>
-      {index.ai === "no_ollama" && (
-        <p className="mt-3 text-sm text-bad">Ollama belum berjalan. Buka Ollama dari menu Start.</p>
-      )}
-      {index.ai === "no_model" && (
-        <p className="mt-3 text-sm text-bad">
-          Model pencarian belum ada. Jalankan di terminal: <code>ollama pull qwen3-embedding:0.6b</code>
-        </p>
-      )}
+      <AiNotice ai={index.ai} model="qwen3-embedding:0.6b" />
 
       <div className="mt-3 flex items-center justify-between gap-4 text-sm">
         <p role="status" className="min-w-0 break-words text-muted">
@@ -109,8 +107,8 @@ export default function SearchPanel({ projectId, folders, moves, onOpen }: Props
 
       {index.notes.length > 0 && (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-muted">{index.notes.length} dokumen perlu diperhatikan</summary>
-          <ul className="mt-2 space-y-2">
+          <summary className="text-muted">{index.notes.length} dokumen perlu diperhatikan</summary>
+          <ul className="mt-2 space-y-2 pl-6">
             {index.notes.map(({ path, note }) => (
               <li key={path} className="break-words">
                 {path}: <span className="text-muted">{note}</span>
@@ -135,11 +133,7 @@ export default function SearchPanel({ projectId, folders, moves, onOpen }: Props
           {searching ? "Mencari…" : "Cari"}
         </button>
       </form>
-      {(error ?? index.error) && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error ?? index.error}
-        </p>
-      )}
+      {(error ?? index.error) && <Problem>{error ?? index.error}</Problem>}
 
       {results?.length === 0 && (
         <p className="mt-4 text-sm text-muted">Tidak ditemukan bagian yang cocok di dokumen Anda.</p>
@@ -147,20 +141,20 @@ export default function SearchPanel({ projectId, folders, moves, onOpen }: Props
       {results && results.length > 0 && (
         <>
           <p className="mt-4 text-sm text-muted">Bagian yang paling mendekati, mulai dari yang terdekat:</p>
-          <ol className="mt-2 divide-y divide-line border-y border-line">
+          <ol className="mt-2 rows">
             {results.map((result, number) => (
-              <li key={number} className="py-4">
+              <li key={number}>
                 <button
-                  className="cursor-pointer text-left text-sm font-medium break-all hover:underline"
+                  className="link text-left text-sm font-medium break-all"
                   onClick={() => onOpen(result)}
                 >
                   {result.path}
                 </button>
-                <p className="mt-0.5 text-sm text-muted">
+                <p className="mt-1 text-sm text-muted">
                   {placeOf(result)}
                   {result.changed && " · file berubah sejak dibaca"}
                 </p>
-                <p className="mt-2 line-clamp-4 text-sm leading-relaxed break-words">{result.text}</p>
+                <p className="mt-2 line-clamp-4 text-sm leading-6 break-words">{result.text}</p>
               </li>
             ))}
           </ol>

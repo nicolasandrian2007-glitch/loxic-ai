@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { File, FileSpreadsheet, FileText, Folder as FolderIcon } from "lucide-react";
 import { errorMessage, listFiles, type Entry, type Folder } from "./api";
 import DocumentView from "./DocumentView";
 import TidyPanel from "./TidyPanel";
+import { Problem } from "./ui";
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
 const numberFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
@@ -11,6 +13,9 @@ function formatSize(bytes: number): string {
   if (bytes < 1024 ** 2) return `${numberFormat.format(bytes / 1024)} KB`;
   return `${numberFormat.format(bytes / 1024 ** 2)} MB`;
 }
+
+const iconFor = (entry: Entry) =>
+  entry.kind === "folder" ? FolderIcon : /\.(csv|xlsx?)$/i.test(entry.name) ? FileSpreadsheet : entry.readable ? FileText : File;
 
 type Props = { projectId: number; folder: Folder; onMoved: () => void };
 
@@ -47,8 +52,8 @@ export default function FileBrowser({ projectId, folder, onMoved }: Props) {
   const crumbs = [folder.path.split("\\").at(-1)!, ...parts];
 
   return (
-    <section className="mt-8">
-      <nav aria-label="Lokasi folder" className="flex flex-wrap gap-2 text-sm">
+    <section className="mt-10">
+      <nav aria-label="Lokasi folder" className="flex flex-wrap gap-2 font-medium">
         {crumbs.map((name, depth) => (
           <span key={depth} className="flex gap-2">
             {depth > 0 && <span className="text-muted">/</span>}
@@ -74,14 +79,11 @@ export default function FileBrowser({ projectId, folder, onMoved }: Props) {
           onMoved();
         }}
       />
-      {error && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error}
-        </p>
-      )}
+      {error && <Problem>{error}</Problem>}
       {entries?.length === 0 && <p className="mt-4 text-sm text-muted">Folder ini kosong.</p>}
       {entries && entries.length > 0 && (
-        <table className="mt-4 w-full text-left text-sm">
+        <div className="card mt-4 overflow-x-auto px-4">
+        <table className="w-full text-left text-sm">
           <thead className="text-muted">
             <tr className="border-b border-line">
               <th className="py-2 font-normal">Nama</th>
@@ -91,18 +93,19 @@ export default function FileBrowser({ projectId, folder, onMoved }: Props) {
           </thead>
           <tbody>
             {entries.map((entry) => (
-              <tr key={entry.name} className="border-b border-line">
-                <td className="py-2.5 break-all">
+              <tr key={entry.name} className="border-b border-line last:border-0">
+                <td className="flex min-w-48 gap-3 py-2 break-all">
+                  <FileIcon entry={entry} />
                   {entry.kind === "folder" ? (
                     <button
-                      className="cursor-pointer text-left font-medium hover:underline"
+                      className="link text-left font-medium"
                       onClick={() => setParts([...parts, entry.name])}
                     >
                       {entry.name}/
                     </button>
                   ) : entry.readable ? (
                     <button
-                      className="cursor-pointer text-left hover:underline"
+                      className="link text-left"
                       onClick={() => setOpenFile(entry.name)}
                     >
                       {entry.name}
@@ -111,16 +114,17 @@ export default function FileBrowser({ projectId, folder, onMoved }: Props) {
                     <span className="text-muted">{entry.name}</span>
                   )}
                 </td>
-                <td className="py-2.5 pl-4 text-right whitespace-nowrap text-muted">
+                <td className="py-2 pl-4 text-right whitespace-nowrap text-muted tabular-nums">
                   {entry.size === null ? "" : formatSize(entry.size)}
                 </td>
-                <td className="py-2.5 pl-4 text-right whitespace-nowrap text-muted">
+                <td className="py-2 pl-4 text-right whitespace-nowrap text-muted tabular-nums">
                   {dateFormat.format(entry.modified * 1000)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       )}
       {entries?.some((entry) => entry.kind === "file" && !entry.readable) && (
         <p className="mt-4 text-sm text-muted">
@@ -129,4 +133,9 @@ export default function FileBrowser({ projectId, folder, onMoved }: Props) {
       )}
     </section>
   );
+}
+
+function FileIcon({ entry }: { entry: Entry }) {
+  const Icon = iconFor(entry);
+  return <Icon aria-hidden="true" className="h-6 w-4 shrink-0 text-muted" strokeWidth={1.5} />;
 }

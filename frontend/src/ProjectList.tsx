@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createProject, DOC_TYPES, errorMessage, listProjects, type DocType, type Project } from "./api";
-import { field, primaryButton } from "./ui";
+import { field, PageHead, primaryButton, Problem } from "./ui";
 import { projectLink } from "./useRoute";
+
+const dateFormat = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
 
 export default function ProjectList() {
   const [projects, setProjects] = useState<Project[] | null>(null);
@@ -17,23 +19,24 @@ export default function ProjectList() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Proyek</h1>
+      <PageHead title="Proyek">Satu proyek untuk satu karya tulis. File Anda tetap di komputer ini.</PageHead>
       <NewProjectForm />
-      {error && (
-        <p role="alert" className="mt-6 text-sm text-bad">
-          {error}
-        </p>
-      )}
+      {error && <Problem>{error}</Problem>}
       {projects?.length === 0 && (
         <p className="mt-8 text-muted">Belum ada proyek. Buat proyek pertama Anda di atas.</p>
       )}
       {projects && projects.length > 0 && (
-        <ul className="mt-8 divide-y divide-line rounded-lg border border-line bg-panel">
+        // Each project looks like the title page of the work it will become.
+        <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-6">
           {projects.map((project) => (
             <li key={project.id}>
-              <a href={projectLink(project.id)} className="flex justify-between gap-4 px-5 py-4 hover:bg-line">
-                <span className="min-w-0 break-words">{project.name}</span>
-                <span className="shrink-0 text-sm text-muted">{DOC_TYPES[project.doc_type]}</span>
+              <a
+                href={projectLink(project.id)}
+                className="paper flex aspect-[1/1.414] flex-col items-center justify-between rounded-sm px-4 py-6 text-center font-paper transition-transform hover:-translate-y-1"
+              >
+                <span className="text-sm text-soft">{DOC_TYPES[project.doc_type]}</span>
+                <span className="line-clamp-6 max-w-full text-[17px] leading-6 font-bold break-words">{project.name}</span>
+                <span className="text-sm text-muted">{dateFormat.format(new Date(project.created_at))}</span>
               </a>
             </li>
           ))}
@@ -63,19 +66,20 @@ function NewProjectForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6">
+    <form onSubmit={submit} className="card p-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-60 flex-1 flex-col gap-1.5 text-sm">
+        <label className="flex min-w-60 flex-1 flex-col gap-1 text-sm">
           Nama proyek
           <input
             className={field}
+            placeholder="Contoh: Pemantauan Kualitas Air Kolam Ikan Berbasis IoT"
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={120}
             required
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="flex flex-col gap-1 text-sm">
           Jenis karya
           <select className={field} value={docType} onChange={(e) => setDocType(e.target.value as DocType)}>
             {Object.entries(DOC_TYPES).map(([value, label]) => (
@@ -89,11 +93,7 @@ function NewProjectForm() {
           Buat proyek
         </button>
       </div>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-bad">
-          {error}
-        </p>
-      )}
+      {error && <Problem>{error}</Problem>}
     </form>
   );
 }

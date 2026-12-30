@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { FolderOpen, Library, ListTree, PenLine, UsersRound } from "lucide-react";
 import {
   AGENTS,
   errorMessage,
@@ -11,7 +12,7 @@ import {
   type Office,
   type Tab,
 } from "./api";
-import { button, field, primaryButton } from "./ui";
+import { button, field, PageHead, primaryButton, Problem, quietButton } from "./ui";
 
 const TAB_NAMES: Record<Tab, string> = {
   dokumen: "Dokumen",
@@ -21,7 +22,8 @@ const TAB_NAMES: Record<Tab, string> = {
   tulis: "Tulis",
 };
 const STATES = { working: "Bekerja", waiting: "Menunggu Anda", idle: "Siap" } as const;
-const DOTS = { working: "bg-ok", waiting: "bg-bad", idle: "bg-line" } as const;
+const TONES = { working: "text-ok", waiting: "text-bad", idle: "text-muted" } as const;
+const ICONS = { manager: UsersRound, file_manager: FolderOpen, template: ListTree, research: Library, writing: PenLine } as const;
 const OUTCOMES: Record<AgentTask["state"], string> = {
   done: "Selesai",
   paused: "Menunggu persetujuan Anda",
@@ -73,18 +75,18 @@ export default function OfficePanel({ projectId, onShow }: Props) {
   };
 
   if (office === null) {
-    return lost && <p role="alert" className="mt-8 text-sm text-bad">Sambungan langsung ke agen terputus. Mencoba lagi…</p>;
+    return lost && <Problem>Sambungan langsung ke agen terputus. Mencoba lagi…</Problem>;
   }
   const { running, waiting, history } = office;
   const blocked = busy || running !== null || office.elsewhere;
 
   return (
-    <section className="mt-8">
-      <h2 className="font-medium">Beri tugas</h2>
-      <p className="mt-1 text-sm text-muted">
-        Academic Manager membagi tugasnya ke agen lain. Yang perlu persetujuan Anda selalu ditanyakan dahulu.
-      </p>
-      <form onSubmit={submit} className="mt-3 flex gap-3">
+    <section>
+      <PageHead title="Agent Office">
+        Tulis satu tugas. Academic Manager membaginya ke agen lain, dan yang perlu persetujuan Anda selalu ditanyakan
+        dahulu.
+      </PageHead>
+      <form onSubmit={submit} className="flex gap-3">
         <input
           className={`${field} min-w-0 flex-1`}
           aria-label="Tugas untuk agen"
@@ -102,7 +104,7 @@ export default function OfficePanel({ projectId, onShow }: Props) {
       {history.length === 0 && running === null && (
         <div className="mt-3 flex flex-wrap gap-2">
           {EXAMPLES.map((example) => (
-            <button key={example} type="button" className={button} onClick={() => setText(example)}>
+            <button key={example} type="button" className={`${button} font-normal text-soft`} onClick={() => setText(example)}>
               {example}
             </button>
           ))}
@@ -111,39 +113,33 @@ export default function OfficePanel({ projectId, onShow }: Props) {
       {office.elsewhere && (
         <p className="mt-3 text-sm text-muted">Para agen sedang bekerja di proyek lain. Tunggu sampai selesai.</p>
       )}
-      {(error || lost) && (
-        <p role="alert" className="mt-3 text-sm text-bad">
-          {error ?? "Sambungan langsung ke agen terputus. Mencoba lagi…"}
-        </p>
-      )}
+      {(error || lost) && <Problem>{error ?? "Sambungan langsung ke agen terputus. Mencoba lagi…"}</Problem>}
 
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {office.agents.map((agent) => (
-          <li
-            key={agent.key}
-            className={`rounded-lg border px-4 py-3 text-sm ${agent.state === "working" ? "border-ok bg-panel" : "border-line"}`}
-          >
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="font-medium">{AGENTS[agent.key].name}</h3>
-              <span className="flex items-center gap-2 text-muted">
-                <span aria-hidden="true" className={`size-2 rounded-full ${DOTS[agent.state]}`} />
-                {STATES[agent.state]}
-              </span>
-            </div>
-            <p className="mt-1 text-muted">{AGENTS[agent.key].job}</p>
-            {agent.text && (
-              <p className="mt-2 break-words">
-                {agent.state === "idle" && <span className="text-muted">Terakhir: </span>}
-                {agent.text}
-                {agent.state === "working" && "…"}
+      <h2 className="mt-10">Para agen</h2>
+      <ul data-agents className="rows mt-3 text-sm">
+        {office.agents.map((agent) => {
+          const Icon = ICONS[agent.key];
+          return (
+            <li key={agent.key} className="grid grid-cols-[16px_1fr_auto] gap-x-3 sm:grid-cols-[16px_152px_1fr_auto]">
+              <Icon aria-hidden="true" className={`h-5 w-4 ${TONES[agent.state]}`} strokeWidth={1.5} />
+              <h3>{AGENTS[agent.key].name}</h3>
+              <p className="order-last col-span-2 col-start-2 mt-1 min-w-0 break-words sm:order-none sm:col-span-1 sm:col-start-auto sm:mt-0">
+                {agent.state === "working" ? (
+                  <span className="marked">{agent.text}…</span>
+                ) : agent.state === "waiting" ? (
+                  agent.text
+                ) : (
+                  <span className="text-muted">{AGENTS[agent.key].job}</span>
+                )}
               </p>
-            )}
-          </li>
-        ))}
+              <span className={TONES[agent.state]}>{STATES[agent.state]}</span>
+            </li>
+          );
+        })}
       </ul>
 
       {running && (
-        <div className="mt-8">
+        <div className="mt-10">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 className="font-medium break-words">{running.title}</h2>
@@ -156,16 +152,18 @@ export default function OfficePanel({ projectId, onShow }: Props) {
               {running.stopping ? "Menghentikan…" : "Hentikan"}
             </button>
           </div>
-          <Steps steps={running.steps} live />
+          <div className="card mt-3 px-4 pb-4">
+            <Steps steps={running.steps} live />
+          </div>
         </div>
       )}
 
       {waiting.length > 0 && (
-        <div className="mt-8">
+        <div className="mt-10">
           <h2 className="font-medium">Menunggu Anda</h2>
-          <ul className="mt-2 divide-y divide-line border-y border-line text-sm">
+          <ul className="rows mt-3 text-sm">
             {waiting.map((item) => (
-              <li key={item.text} className="flex items-center justify-between gap-4 py-3">
+              <li key={item.text} className="flex items-center justify-between gap-4">
                 <p className="min-w-0 break-words">
                   {item.text} <span className="text-muted">({AGENTS[item.agent].name})</span>
                 </p>
@@ -179,11 +177,11 @@ export default function OfficePanel({ projectId, onShow }: Props) {
       )}
 
       {history.length > 0 && (
-        <div className="mt-8">
+        <div className="mt-10">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-medium">Riwayat tugas</h2>
             <button
-              className={button}
+              className={quietButton}
               disabled={busy}
               onClick={() => {
                 if (window.confirm("Hapus riwayat tugas?\n\nHasil pekerjaan para agen tidak ikut terhapus.")) run(() => forgetTasks(projectId));
@@ -192,13 +190,13 @@ export default function OfficePanel({ projectId, onShow }: Props) {
               Hapus riwayat
             </button>
           </div>
-          <ul className="mt-2 divide-y divide-line border-y border-line text-sm">
+          <ul className="rows mt-3 text-sm">
             {history.map((task, index) => (
-              <li key={task.id} className="py-3">
+              <li key={task.id}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="break-words">{task.title}</p>
-                    <p className={`mt-0.5 break-words ${task.state === "failed" ? "text-bad" : "text-muted"}`}>
+                    <p className="font-medium break-words">{task.title}</p>
+                    <p className={`mt-1 break-words ${task.state === "failed" ? "text-bad" : "text-muted"}`}>
                       {OUTCOMES[task.state]} ({duration(task.seconds)})
                       {task.note && `. ${task.note}`}
                     </p>
@@ -218,7 +216,7 @@ export default function OfficePanel({ projectId, onShow }: Props) {
                 </div>
                 {task.steps.length > 0 && (
                   <details className="mt-1">
-                    <summary className="cursor-pointer text-muted">{task.steps.length} langkah</summary>
+                    <summary className="text-muted">{task.steps.length} langkah</summary>
                     <Steps steps={task.steps} />
                   </details>
                 )}
@@ -241,12 +239,14 @@ function Steps({ steps, live = false }: { steps: AgentStep[]; live?: boolean }) 
   return (
     <ol ref={box} className="mt-3 max-h-80 space-y-1 overflow-y-auto text-sm" aria-live={live ? "polite" : undefined}>
       {steps.map((step, index) => (
-        <li key={index} className="grid grid-cols-[4.5rem_9rem_1fr] gap-3">
+        <li key={index} className="grid grid-cols-[64px_1fr] gap-x-3 sm:grid-cols-[64px_144px_1fr]">
           <time className="text-muted tabular-nums">
             {new Date(step.at * 1000).toLocaleTimeString("id-ID", { hour12: false })}
           </time>
-          <span>{step.agent !== steps[index - 1]?.agent && AGENTS[step.agent].name}</span>
-          <span className={`min-w-0 break-words ${live && index === steps.length - 1 ? "" : "text-muted"}`}>{step.text}</span>
+          <span className="max-sm:col-start-2 max-sm:row-start-1 empty:hidden sm:empty:block">{step.agent !== steps[index - 1]?.agent && AGENTS[step.agent].name}</span>
+          <span className="min-w-0 break-words text-soft max-sm:col-start-2">
+            {live && index === steps.length - 1 ? <span className="marked">{step.text}</span> : step.text}
+          </span>
         </li>
       ))}
     </ol>

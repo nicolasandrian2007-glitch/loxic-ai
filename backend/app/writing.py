@@ -143,6 +143,9 @@ class Writing(BaseModel):
     error: str | None
     mode: research.Mode
     has_template: bool
+    # How the draft will look in Word, so that the screen can show it the same way.
+    numbering: str
+    font: str
     document: str
     chapters: list[Chapter]
     documents: list[Document]
@@ -187,6 +190,8 @@ def show(project_id: int) -> Writing:
         **state,
         mode=material.mode,
         has_template=template is not None,
+        numbering=template.numbering if template else "bab",
+        font=template.format.font if template else "Times New Roman",
         document=template.title if template and template.title else project.name,
         chapters=[Chapter(**{**chapter, "draft_id": made.get(normalise(chapter["title"]))}) for chapter in chapters],
         documents=material.documents(),

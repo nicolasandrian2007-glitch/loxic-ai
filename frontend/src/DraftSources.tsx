@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { changeSourceDetails, MODES, type Writing, type WritingDocument } from "./api";
-import { button, field } from "./ui";
+import { button, field, quietButton } from "./ui";
 
 const KINDS: Record<NonNullable<WritingDocument["kind"]>, string> = {
   published: "karya terbitan",
@@ -34,7 +34,7 @@ export default function DraftSources({ projectId, writing, disabled, onRun, onRe
 
   return (
     <details className="mt-8" open={writing.drafts.length === 0}>
-      <summary className="cursor-pointer font-medium">
+      <summary className="font-medium">
         Sumber untuk draf ({used} dokumen{usable > 0 && `, ${usable} sumber internet`})
       </summary>
       <p className="mt-2 text-sm text-muted">
@@ -58,13 +58,13 @@ export default function DraftSources({ projectId, writing, disabled, onRun, onRe
               </button>
             </div>
           )}
-          <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
+          <ul className="mt-3 rows text-sm">
             {documents.map((document) => {
               const key = `${document.folder_id}/${document.path}`;
               const { folder_id, path, title, authors, year, venue } = document;
               const known = [authors.join("; "), year, title, venue].filter(Boolean).join(" · ");
               return (
-                <li key={key} className="py-3">
+                <li key={key}>
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
@@ -80,17 +80,17 @@ export default function DraftSources({ projectId, writing, disabled, onRun, onRe
                     <div className="min-w-0 flex-1">
                       <p className="break-all">{path}</p>
                       {document.by !== null && (
-                        <p className="mt-0.5 break-words text-muted">
+                        <p className="mt-1 break-words text-muted">
                           {document.kind && `${KINDS[document.kind]}: `}
                           {known || "belum ada data sitasi"} ({FILLED_BY[document.by]})
                         </p>
                       )}
                       {document.use && document.missing.length > 0 && (
-                        <p className="mt-0.5 text-bad">Belum lengkap untuk disitasi: {document.missing.join(", ")}</p>
+                        <p className="mt-1 text-bad">Belum lengkap untuk disitasi: {document.missing.join(", ")}</p>
                       )}
                     </div>
                     <button
-                      className={button}
+                      className={quietButton}
                       aria-label={`Ubah data sitasi ${path}`}
                       disabled={disabled}
                       onClick={() => setEditing(editing === key ? null : key)}
@@ -118,7 +118,7 @@ export default function DraftSources({ projectId, writing, disabled, onRun, onRe
         {mode === "lokal"
           ? "Mode sumber: hanya dokumen lokal. Sumber internet tidak dipakai."
           : `Mode sumber: ${MODES[mode].name.toLowerCase()}. ${usable} sumber internet yang Anda setujui dipakai lewat abstraknya.`}{" "}
-        <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-muted" onClick={() => onShow("sumber")}>
+        <button type="button" className="link" onClick={() => onShow("sumber")}>
           Buka Sumber
         </button>
       </p>

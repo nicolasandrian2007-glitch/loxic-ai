@@ -34,7 +34,10 @@ if (-not (Test-Path $stamp) -or (Get-Content $stamp) -ne $wanted) {
     Set-Content $stamp $wanted
 }
 
-if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
+# npm keeps its own record of what is installed; it is older than the lock file after an update.
+$installed = Join-Path $frontend 'node_modules\.package-lock.json'
+$lock = Join-Path $frontend 'package-lock.json'
+if (-not (Test-Path $installed) -or (Get-Item $installed).LastWriteTime -lt (Get-Item $lock).LastWriteTime) {
     Write-Host 'Installing frontend packages...'
     npm.cmd ci --prefix $frontend
     Assert-LastExit 'Installing frontend packages'

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FolderOpen, Library, ListTree, MessageSquareText, PenLine, Trash2, UsersRound } from "lucide-react";
 import {
   allowFolder,
   chooseFolder,
@@ -19,11 +20,20 @@ import ResearchPanel from "./ResearchPanel";
 import SearchPanel from "./SearchPanel";
 import TemplatePanel from "./TemplatePanel";
 import WritingPanel from "./WritingPanel";
-import { button, primaryButton } from "./ui";
+import Shell, { NavItem } from "./Shell";
+import { button, PageHead, primaryButton, Problem, quietButton } from "./ui";
+import type { Connection } from "./useHealth";
 
-const TABS = { kantor: "Agent Office", dokumen: "Dokumen", tanya: "Tanya", sumber: "Sumber", template: "Template", tulis: "Tulis" } as const;
+const TABS = {
+  kantor: { label: "Agent Office", icon: UsersRound },
+  dokumen: { label: "Dokumen", icon: FolderOpen },
+  tanya: { label: "Tanya", icon: MessageSquareText },
+  sumber: { label: "Sumber", icon: Library },
+  template: { label: "Template", icon: ListTree },
+  tulis: { label: "Tulis", icon: PenLine },
+} as const;
 
-export default function ProjectView({ projectId }: { projectId: number }) {
+export default function ProjectView({ projectId, connection }: { projectId: number; connection: Connection }) {
   const [project, setProject] = useState<Project | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [found, setFound] = useState<CitedPlace | null>(null);
@@ -82,45 +92,38 @@ export default function ProjectView({ projectId }: { projectId: number }) {
 
   const selected = project?.folders.find((f) => f.id === selectedId) ?? project?.folders[0];
 
-  return (
+  const nav = project && (
     <>
-      <a href="#/" className="text-sm text-muted hover:text-text">
-        Semua proyek
-      </a>
+      <div className="mt-4 px-3 lg:mt-6">
+        <p className="line-clamp-3 font-medium break-words">{project.name}</p>
+        <p className="mt-1 text-sm text-muted">{DOC_TYPES[project.doc_type]}</p>
+      </div>
+      <nav aria-label="Proyek" className="mt-3 flex gap-1 overflow-x-auto lg:flex-col">
+        {(Object.keys(TABS) as (keyof typeof TABS)[]).map((name) => (
+          <NavItem
+            key={name}
+            {...TABS[name]}
+            active={tab === name}
+            onClick={() => {
+              if (name !== tab && unsaved && !window.confirm("Perubahan template belum disimpan. Tinggalkan saja?")) return;
+              setTab(name);
+              setFound(null);
+            }}
+          />
+        ))}
+      </nav>
+    </>
+  );
+
+  return (
+    <Shell connection={connection} page="project" nav={nav} wide={tab === "tulis"}>
       {error && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error}
-        </p>
+        <div className="mb-6">
+          <Problem>{error}</Problem>
+        </div>
       )}
       {project && (
         <>
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-2xl font-semibold break-words">{project.name}</h1>
-              <p className="mt-1 text-sm text-muted">{DOC_TYPES[project.doc_type]}</p>
-            </div>
-            <button className={button} onClick={removeProject} disabled={busy}>
-              Hapus proyek
-            </button>
-          </div>
-
-          <nav className="mt-6 flex gap-6 border-b border-line text-sm">
-            {(Object.keys(TABS) as (keyof typeof TABS)[]).map((name) => (
-              <button
-                key={name}
-                aria-current={tab === name ? "page" : undefined}
-                className={`-mb-px cursor-pointer border-b pb-2 ${tab === name ? "border-text" : "border-transparent text-muted hover:text-text"}`}
-                onClick={() => {
-                  if (name !== tab && unsaved && !window.confirm("Perubahan template belum disimpan. Tinggalkan saja?")) return;
-                  setTab(name);
-                  setFound(null);
-                }}
-              >
-                {TABS[name]}
-              </button>
-            ))}
-          </nav>
-
           {/* Mounted when opened, so it always starts from the current state. */}
           {tab === "kantor" && <OfficePanel projectId={projectId} onShow={setTab} />}
 
@@ -150,30 +153,35 @@ export default function ProjectView({ projectId }: { projectId: number }) {
             </div>
           )}
 
-          <section className="mt-8" hidden={tab !== "dokumen"}>
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="font-medium">Folder yang diizinkan</h2>
-              <button className={primaryButton} onClick={addFolder} disabled={busy}>
-                Tambah folder
-              </button>
-            </div>
+          <section hidden={tab !== "dokumen" || found !== null}>
+            <PageHead
+              title="Dokumen"
+              action={
+                <button className={primaryButton} onClick={addFolder} disabled={busy}>
+                  Tambah folder
+                </button>
+              }
+            >
+              LOXIC.AI hanya membaca folder yang Anda izinkan di sini.
+            </PageHead>
             {project.folders.length === 0 ? (
-              <p className="mt-4 text-sm text-muted">
+              <p className="card p-4 text-soft">
                 LOXIC.AI belum bisa melihat file apa pun. Tambahkan folder penelitian yang boleh dibaca.
               </p>
             ) : (
-              <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+              <ul className="rows">
                 {project.folders.map((folder) => (
-                  <li key={folder.id} className={`flex items-center ${folder === selected ? "bg-panel" : ""}`}>
+                  <li key={folder.id} className={`flex items-center p-0! ${folder === selected ? "font-medium" : "text-soft"}`}>
                     <button
-                      className="min-w-0 flex-1 cursor-pointer px-4 py-3 text-left text-sm break-all"
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-4 py-3 text-left text-sm break-all transition-colors hover:bg-raised"
                       aria-pressed={folder === selected}
                       onClick={() => setSelectedId(folder.id)}
                     >
+                      <FolderOpen aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
                       {folder.path}
                     </button>
                     <button
-                      className="cursor-pointer px-4 py-3 text-sm text-muted hover:text-bad"
+                      className={`${quietButton} mr-2`}
                       aria-label={`Cabut akses ke ${folder.path}`}
                       onClick={() => removeFolder(folder)}
                       disabled={busy}
@@ -189,7 +197,7 @@ export default function ProjectView({ projectId }: { projectId: number }) {
           {/* Kept in place while a result is open, so closing it returns to the same results. */}
           {project.folders.length > 0 && (
             <div hidden={tab !== "dokumen" || found !== null}>
-              <SearchPanel projectId={projectId} folders={project.folders} moves={moves} onOpen={setFound} />
+              <SearchPanel projectId={projectId} folders={project.folders} moves={moves} shown={tab === "dokumen"} onOpen={setFound} />
               {selected && (
                 <FileBrowser
                   key={selected.id}
@@ -198,6 +206,14 @@ export default function ProjectView({ projectId }: { projectId: number }) {
                   onMoved={() => setMoves((previous) => previous + 1)}
                 />
               )}
+            </div>
+          )}
+          {tab === "dokumen" && found === null && (
+            <div className="mt-12 border-t border-line pt-4">
+              <button className={`${button} text-muted`} onClick={removeProject} disabled={busy}>
+                <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                Hapus proyek
+              </button>
             </div>
           )}
           {found && (
@@ -212,6 +228,6 @@ export default function ProjectView({ projectId }: { projectId: number }) {
           )}
         </>
       )}
-    </>
+    </Shell>
   );
 }

@@ -21,7 +21,7 @@ import {
 } from "./api";
 import StructureResult from "./StructureResult";
 import TemplateEditor, { SectionList } from "./TemplateEditor";
-import { button, field, primaryButton } from "./ui";
+import { button, field, PageHead, primaryButton, Problem, Working } from "./ui";
 
 type Props = {
   project: Project;
@@ -84,7 +84,7 @@ export default function TemplatePanel({ project, moves, onOpen, onDirty }: Props
   }
 
   if (status === null) {
-    return error && <p role="alert" className="mt-8 text-sm text-bad">{error}</p>;
+    return error && <Problem>{error}</Problem>;
   }
 
   const { template, imported, check } = status;
@@ -111,29 +111,17 @@ export default function TemplatePanel({ project, moves, onOpen, onDirty }: Props
   const messages = (
     <>
       {running && (
-        <div className="mt-6 flex items-center justify-between gap-4 text-sm">
-          <p role="status" className="text-muted">
-            {status.step || "Memulai"}…
-          </p>
-          <button className={button} onClick={() => run(() => stopTemplateJob(projectId))}>
-            Hentikan
-          </button>
-        </div>
+        <Working onStop={() => run(() => stopTemplateJob(projectId))}>{status.step || "Memulai"}…</Working>
       )}
-      {(error ?? status.error) && (
-        <p role="alert" className="mt-4 text-sm text-bad">
-          {error ?? status.error}
-        </p>
-      )}
+      {(error ?? status.error) && <Problem>{error ?? status.error}</Problem>}
     </>
   );
 
   if (imported) {
     return (
-      <section className="mt-8">
-        <h2 className="font-medium">Template dari {imported.name}</h2>
-        <p className="mt-1 text-sm text-muted">{imported.basis}</p>
-        <p className="mt-3 text-sm">
+      <section>
+        <PageHead title={`Template dari ${imported.name}`}>{imported.basis}</PageHead>
+        <p className="text-sm">
           Cocokkan dengan dokumen aslinya. Ada bagian yang mungkin terlewat atau salah tingkat; semuanya bisa Anda ubah
           setelah template dipakai.
         </p>
@@ -157,28 +145,29 @@ export default function TemplatePanel({ project, moves, onOpen, onDirty }: Props
       (a, b) => Number(b.key === project.doc_type) - Number(a.key === project.doc_type),
     );
     return (
-      <section className="mt-8">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-medium">Pilih template</h2>
-          {template && (
-            <button className={button} onClick={() => setChoosing(false)}>
-              Batal
-            </button>
-          )}
-        </div>
-        <p className="mt-1 text-sm text-muted">
+      <section>
+        <PageHead
+          title="Pilih template"
+          action={
+            template && (
+              <button className={button} onClick={() => setChoosing(false)}>
+                Batal
+              </button>
+            )
+          }
+        >
           Template bawaan memakai susunan yang umum di Indonesia. Aturan kampus Anda tetap yang utama.
-        </p>
+        </PageHead>
         {messages}
-        <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+        <ul className="mt-4 rows">
           {library.map((item) => (
-            <li key={item.key} className="flex items-center justify-between gap-4 px-4 py-3">
+            <li key={item.key} className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm">
+                <p className="text-sm font-medium">
                   {item.name}
-                  {item.key === project.doc_type && <span className="text-muted"> (sesuai jenis proyek ini)</span>}
+                  {item.key === project.doc_type && <span className="font-normal text-muted"> (sesuai jenis proyek ini)</span>}
                 </p>
-                <p className="text-sm text-muted">{item.summary}</p>
+                <p className="mt-1 text-sm text-muted">{item.summary}</p>
               </div>
               <button
                 className={button}
@@ -204,14 +193,17 @@ export default function TemplatePanel({ project, moves, onOpen, onDirty }: Props
 
   return (
     <>
-      <section className="mt-8">
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="font-medium">{template.name}</h2>
-          <button className={button} onClick={() => setChoosing(true)} disabled={busy || running || dirty}>
-            Ganti template
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-muted">{template.basis}</p>
+      <section>
+        <PageHead
+          title={`Template ${template.name}`}
+          action={
+            <button className={button} onClick={() => setChoosing(true)} disabled={busy || running || dirty}>
+              Ganti template
+            </button>
+          }
+        >
+          {template.basis}
+        </PageHead>
         {messages}
         <TemplateEditor
           projectId={projectId}
@@ -230,7 +222,7 @@ export default function TemplatePanel({ project, moves, onOpen, onDirty }: Props
         />
       </section>
 
-      <section className="mt-10">
+      <section className="mt-12">
         <h2 className="font-medium">Unduh sebagai Word</h2>
         <p className="mt-1 text-sm text-muted">
           Judul bab, nomor, daftar isi, margin, dan huruf sudah diatur. Setelah menulis, klik kanan daftar isi di Word lalu
@@ -249,7 +241,7 @@ export default function TemplatePanel({ project, moves, onOpen, onDirty }: Props
         </button>
       </section>
 
-      <section className="mt-10">
+      <section className="mt-12">
         <h2 className="font-medium">Periksa susunan draf</h2>
         <p className="mt-1 text-sm text-muted">
           Membandingkan judul-judul bab di draf Anda dengan template ini. Draf hanya dibaca, tidak diubah.
