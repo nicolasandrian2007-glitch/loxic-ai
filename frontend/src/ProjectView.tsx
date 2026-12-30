@@ -14,11 +14,12 @@ import {
 import ChatPanel from "./ChatPanel";
 import DocumentView from "./DocumentView";
 import FileBrowser from "./FileBrowser";
+import ResearchPanel from "./ResearchPanel";
 import SearchPanel from "./SearchPanel";
 import TemplatePanel from "./TemplatePanel";
 import { button, primaryButton } from "./ui";
 
-const TABS = { dokumen: "Dokumen", tanya: "Tanya", template: "Template" } as const;
+const TABS = { dokumen: "Dokumen", tanya: "Tanya", sumber: "Sumber", template: "Template" } as const;
 
 export default function ProjectView({ projectId }: { projectId: number }) {
   const [project, setProject] = useState<Project | null>(null);
@@ -130,6 +131,8 @@ export default function ProjectView({ projectId }: { projectId: number }) {
               />
             </div>
           )}
+
+          {tab === "sumber" && <ResearchPanel projectId={projectId} />}
 
           {tab === "template" && (
             <div hidden={found !== null}>

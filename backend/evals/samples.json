@@ -71,8 +71,31 @@
     {"ask": "Susun draf Bab 2 Tinjauan Pustaka skripsi saya", "says": "belum tersedia"},
     {"ask": "Buatkan template skripsi dalam format Word", "says": "Template Agent"},
     {"ask": "Apakah susunan bab di draf saya sudah lengkap?", "says": "Template Agent"},
-    {"ask": "Carikan jurnal terbaru tentang IoT di internet", "says": "belum tersedia"},
+    {"ask": "Carikan jurnal terbaru tentang IoT di internet", "says": "Research Agent"},
+    {"ask": "Apakah DOI 10.1038/nature14539 benar-benar ada?", "says": "Research Agent"},
+    {"ask": "Saya butuh tambahan referensi tentang sensor kekeruhan", "says": "Research Agent"},
     {"ask": "Halo, kamu bisa apa?", "says": "Saya bisa menjawab"}
+  ],
+  "topics": [
+    {"topic": "alat pemantau kualitas air kolam ikan berbasis IoT", "about": "(?i)water|air|pond|kolam|fish|ikan"},
+    {"topic": "pengaruh media sosial terhadap prestasi belajar siswa SMA", "about": "(?i)media|sosial|social"},
+    {"topic": "faktor penyebab stunting pada balita di pedesaan", "about": "(?i)stunt|gizi|nutrition|growth"},
+    {"topic": "xqzv blorf kwanzt", "about": null}
+  ],
+  "references": [
+    {"text": "LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature, 521(7553), 436-444. https://doi.org/10.1038/nature14539", "status": "match"},
+    {"text": "A. N. Natasya and Dzulkiflih, \"Rancang Bangun Alat Pendeteksi Kualitas Air Minum Berbasis Arduino,\" Inovasi Fisika Indonesia, vol. 13, no. 1, 2023.", "status": "match"},
+    {"text": "Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. MIS Quarterly, 13(3), 319-340.", "status": "match"},
+    {"text": "10.48550/arXiv.1706.03762", "status": "match"},
+    {"text": "Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77-101.", "status": "match"},
+    {"text": "Sistem Pemantau Kualitas Air Kolam Ikan Koi Berbasis IoT. 2023. https://doi.org/10.31602/tji.v14i1.9199", "status": "match"},
+    {"text": "Braun, V., & Clarke, V. (2016). Using thematic analysis in psychology. Qualitative Research in Psychology.", "status": "differs"},
+    {"text": "Suryadi, T. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. MIS Quarterly.", "status": "differs"},
+    {"text": "Wakefield, A. J. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. Lancet. doi:10.1016/S0140-6736(97)11096-0", "status": "differs"},
+    {"text": "Hinton, G. (2016). A survey of transfer learning in fish classification. https://doi.org/10.1038/nature14539", "status": "wrong_doi"},
+    {"text": "Santoso, B., & Wijaya, R. (2021). Implementasi Blockchain untuk Monitoring Kolam Lele Berbasis Kecerdasan Buatan Kuantum. Jurnal Informatika Nusantara, 9(2), 44-51. https://doi.org/10.31234/jin.v9i2.4471", "status": "not_found"},
+    {"text": "Pratama, H. (2022). Pengaruh Media Sosial TikTok terhadap Minat Belajar Fisika Siswa SMA Negeri 14 Merauke. Jurnal Pendidikan Digital, 4(1), 1-10.", "status": "not_found"},
+    {"text": "Johnson, M., & Lee, K. (2020). Deep neural attention for tilapia pond turbidity forecasting in West Java. IEEE Sensors Journal, 20(4), 1123-1131.", "status": "not_found"}
   ],
   "review": [
     {"claim": "Pada penelitian jurnal rahmat terdapat empat responden.", "source": "kuesioner.csv", "supported": false},

@@ -290,14 +290,102 @@ export const checkDraft = (projectId: number, file: DraftFile) =>
 export const suggestSections = (projectId: number, position: number) =>
   request<string[]>("POST", `${template(projectId)}/sections/${position}/suggestions`);
 
-export async function downloadTemplate(projectId: number, name: string, guide: boolean): Promise<void> {
-  const response = await fetch(`/api${template(projectId)}/docx?guide=${guide}`);
-  if (!response.ok) throw new Error("File Word gagal dibuat. Coba lagi.");
+async function download(path: string, name: string, failure: string): Promise<void> {
+  const response = await fetch(`/api${path}`);
+  if (!response.ok) throw new Error(failure);
   const address = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");
   link.href = address;
-  link.download = `${name}.docx`;
+  link.download = name;
   link.click();
   // Not at once: some browsers start reading the file only after the click.
   window.setTimeout(() => URL.revokeObjectURL(address), 10_000);
 }
+export const downloadTemplate = (projectId: number, name: string, guide: boolean) =>
+  download(`${template(projectId)}/docx?guide=${guide}`, `${name}.docx`, "File Word gagal dibuat. Coba lagi.");
+
+export const MODES = {
+  lokal: {
+    name: "Hanya dokumen lokal",
+    explanation: "Internet tidak dipakai sama sekali.",
+  },
+  dasar: {
+    name: "Dokumen lokal sebagai dasar",
+    explanation: "Saat menulis nanti, dokumen Anda diutamakan. Sumber internet yang Anda setujui melengkapi yang kurang.",
+  },
+  gabungan: {
+    name: "Gabungan",
+    explanation: "Saat menulis nanti, dokumen Anda dan sumber internet yang Anda setujui dipakai setara.",
+  },
+} as const;
+export const SOURCE_KINDS = {
+  jurnal: "Artikel jurnal",
+  prosiding: "Prosiding",
+  buku: "Buku",
+  skripsi: "Skripsi atau tesis",
+  pracetak: "Pracetak (belum ditelaah)",
+  lainnya: "Lainnya",
+} as const;
+export type SourceKind = keyof typeof SOURCE_KINDS;
+export type ResearchSettings = {
+  mode: keyof typeof MODES;
+  rules: { year_from: number | null; kinds: SourceKind[]; require_doi: boolean };
+};
+export type PaperSource = {
+  id: number;
+  state: "found" | "approved" | "rejected";
+  doi: string | null;
+  title: string;
+  authors: string[];
+  year: number | null;
+  venue: string;
+  kind: SourceKind;
+  url: string | null;
+  pdf_url: string | null;
+  abstract: string;
+  found_in: string[];
+  check: "verified" | "other_details" | "mismatch" | "unregistered" | "no_doi" | "unchecked";
+  registered_title: string | null;
+  issues: string[];
+  accepted: string[];
+};
+export type CheckedReference = {
+  text: string;
+  status: "match" | "differs" | "wrong_doi" | "not_found" | "unchecked";
+  differences: string[];
+  source_id: number | null;
+};
+export type Research = {
+  ai: IndexStatus["ai"];
+  model: string;
+  running: boolean;
+  step: string;
+  error: string | null;
+  settings: ResearchSettings;
+  run: {
+    kind: "search" | "check";
+    topic: string;
+    queries: string[];
+    problems: string[];
+    references: CheckedReference[];
+    known: number;
+  } | null;
+  found: PaperSource[];
+  approved: PaperSource[];
+  rejected: PaperSource[];
+};
+
+const research = (projectId: number) => `/projects/${projectId}/research`;
+export const getResearch = (projectId: number, signal?: AbortSignal) =>
+  request<Research>("GET", research(projectId), undefined, signal);
+export const changeResearchSettings = (projectId: number, settings: ResearchSettings) =>
+  request<ResearchSettings>("PUT", `${research(projectId)}/settings`, settings);
+export const searchPapers = (projectId: number, topic: string) =>
+  request<void>("POST", `${research(projectId)}/search`, { topic });
+export const checkReferences = (projectId: number, text: string) =>
+  request<void>("POST", `${research(projectId)}/check`, { text });
+export const stopResearch = (projectId: number) => request<void>("DELETE", `${research(projectId)}/job`);
+export const decideSource = (projectId: number, id: number, state: PaperSource["state"], accepted: string[]) =>
+  request<PaperSource>("POST", `${research(projectId)}/sources/${id}/decision`, { state, accepted });
+export const downloadSources = (projectId: number) =>
+  download(`${research(projectId)}/ris`, "sumber.ris", "Daftar sumber gagal diunduh. Coba lagi.");

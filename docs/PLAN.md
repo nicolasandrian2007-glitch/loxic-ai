@@ -11,8 +11,8 @@ One part at a time. A part is finished when its "done when" test passes.
 | 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | Done |
 | 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | Done |
 | 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | Done |
-| 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Next |
-| 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | |
+| 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | Done |
+| 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | Next |
 | 10 | Agent Office screen | Watch the agents work live | |
 | 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | |
 | 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
@@ -60,8 +60,8 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   and answering. The model never talks freely: it writes statements that each name a source
   and quote it. Code checks the quote and the numbers, and the model reviews each claim
   against the text around its quote. What fails is shown as "Perlu dicek", never as fact.
-- **Answers use the project's documents only.** That is the "Local Sources Only" mode; the
-  other two modes need the Research Agent (Part 8).
+- **Answers use the project's documents only.** Approved
+  sources from the internet come in with the Writing Agent (Part 9).
 - **Chat also searches by keyword** (BM25), because meaning alone missed exact terms in a
   34-page PDF. Files the model guesses only add to the search; files the user names limit it.
 - **Chat measured on 2026-12-30:** 24 of 26 sample questions right, about 5 s each, plus up
@@ -83,6 +83,23 @@ Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
   prompt change on the same drafts. Three published theses (all partial files) were read
   right after fixes; no complete thesis has been tried. Six real guidelines imported in
   10 to 45 s; most need a few corrections by the user.
+- **Research Agent:** `catalogs.py` is the only code that uses the internet. It sends search
+  words, DOIs and references the user typed, never text from documents, and no key or email.
+  A project starts in "Hanya dokumen lokal", where nothing goes online.
+- **The model only writes search words.** Every paper is an entry from Crossref, OpenAlex or
+  DOAJ, ranked on this computer and compared with the DOI registry (Crossref, else doi.org).
+- **Semantic Scholar is left out**, because it refuses requests without a key. DOAJ takes its
+  place and covers many Indonesian journals. SINTA and Garuda have not been looked into.
+- **Approval is enforced by the server.** Outside the criteria, retracted, or with a DOI
+  problem: only after confirming each objection, which is stored. A DOI that belongs to
+  another paper can never be approved.
+- **OpenAlex gives about 100 free searches a day** per internet connection without a key, and a
+  search uses three. A free key raises that tenfold: an option for Part 11.
+- **The three source modes** decide now whether the internet may be used. "Dasar" and
+  "Gabungan" will differ once the Writing Agent (Part 9) uses the approved sources.
+- **Research measured on 2026-12-30:** three topics gave 20 fitting papers each, in about 30 s
+  (Crossref needs 5 to 9 s per search); a nonsense topic gave none. 13 of 13 sample
+  references were judged right, after fixes on the same samples.
 - **Long tables:** search covers the first 300 rows of each sheet.
 - **Not read yet:** scanned pages (no OCR), old `.doc`/`.xls`, and automatic heading
   numbers in Word such as "2.1".

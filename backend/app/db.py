@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 from .config import data_dir
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,6 +86,27 @@ CREATE TABLE IF NOT EXISTS structure_checks (
     size INTEGER NOT NULL,
     modified_ns INTEGER NOT NULL,
     result TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS research_settings (
+    project_id INTEGER PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    data TEXT NOT NULL
+);
+-- The last search or reference check.
+CREATE TABLE IF NOT EXISTS research_runs (
+    project_id INTEGER PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    data TEXT NOT NULL
+);
+-- Papers from the internet. state is 'found' until the user approves or rejects them.
+-- accepted lists the objections the user saw and approved anyway.
+CREATE TABLE IF NOT EXISTS sources (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    key TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'found',
+    accepted TEXT NOT NULL DEFAULT '[]',
+    data TEXT NOT NULL,
+    UNIQUE (project_id, key)
 );
 """
 

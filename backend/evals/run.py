@@ -6,6 +6,7 @@
     .venv/Scripts/python -m evals.run chat       only questions and answers
     .venv/Scripts/python -m evals.run review     only the check that catches wrong claims
     .venv/Scripts/python -m evals.run structure  only recognising renamed chapters in a draft
+    .venv/Scripts/python -m evals.run research   finding papers and checking references (needs internet)
 
 Uses its own temporary database. The documents are short and made up, so the numbers
 show whether a model or prompt change helps, not how real theses will do.
@@ -21,8 +22,8 @@ from pathlib import Path
 
 
 def main() -> None:
-    parts = sys.argv[1:] or ["search", "sorting", "chat", "review", "structure"]
-    if not set(parts) <= {"search", "sorting", "chat", "review", "structure"}:
+    parts = sys.argv[1:] or ["search", "sorting", "chat", "review", "structure", "research"]
+    if not set(parts) <= {"search", "sorting", "chat", "review", "structure", "research"}:
         sys.exit(__doc__)
     sys.stdout.reconfigure(encoding="utf-8")
     data = json.loads((Path(__file__).parent / "samples.json").read_text(encoding="utf-8"))
@@ -40,6 +41,8 @@ def main() -> None:
             measure_review(data)
         if "structure" in parts:
             measure_structure(data)
+        if "research" in parts:
+            measure_research(data)
 
 
 def prepare(data: dict, folder: Path) -> int:
@@ -187,6 +190,28 @@ def measure_structure(data: dict) -> None:
             print(f"  {title}: wanted {wanted}, got {got.get(n)}")
     seconds = (time.perf_counter() - began) / len(data["drafts"])
     print(f"structure: {right}/{total} headings right, {false_matches} wrongly matched, {missed} missed, {seconds:.1f} s per draft")
+
+
+def measure_research(data: dict) -> None:
+    from app import research_agent
+    from app.jobs import Job
+
+    for case in data["topics"]:
+        began = time.perf_counter()
+        result = research_agent.find(case["topic"], Job())
+        papers = result["records"]
+        fitting = sum(bool(case["about"] and re.search(case["about"], paper["title"])) for paper in papers)
+        checks = [paper["check"] for paper in papers]
+        print(f"  {time.perf_counter() - began:.0f} s {case['topic']}: {len(papers)} papers, {fitting} with a fitting title, "
+              f"{ {check: checks.count(check) for check in set(checks)} } {result['queries']} {result['problems']}")
+    began = time.perf_counter()
+    items = research_agent.check([case["text"] for case in data["references"]], Job())["items"]
+    right = 0
+    for case, item in zip(data["references"], items, strict=True):
+        right += item["status"] == case["status"]
+        if item["status"] != case["status"]:
+            print(f"  MISS wanted {case['status']}, got {item['status']} {item['differences']}: {case['text'][:90]}")
+    print(f"research: {right}/{len(items)} references judged right in {time.perf_counter() - began:.0f} s")
 
 
 if __name__ == "__main__":

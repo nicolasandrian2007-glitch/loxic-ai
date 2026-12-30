@@ -20,7 +20,8 @@ ollama pull qwen3.5:4b             # tidying files, answering questions, reading
 ```
 
 To keep models on another drive, set the user environment variable `OLLAMA_MODELS` to a
-folder there before installing Ollama. After the download, everything works without internet.
+folder there before installing Ollama. After the download, everything works without internet,
+except finding papers and checking references, which use Crossref, OpenAlex and DOAJ.
 On a hard disk, loading the chat model takes up to a minute after a break.
 
 ## Layout
