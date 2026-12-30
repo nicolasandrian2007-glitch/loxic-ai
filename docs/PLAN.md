@@ -1,0 +1,40 @@
+# Build plan
+
+One part at a time. A part is finished when its "done when" test passes.
+
+| # | Part | Done when you can... | Status |
+|---|---|---|---|
+| 1 | Setup and skeleton | Open the app and see the frontend talking to the backend | Done |
+| 2 | Projects and safe folders | Create a project, allow a folder, browse only that folder | Next |
+| 3 | Document reading | Open PDF, DOCX, CSV, XLSX and see text, with page numbers where available | |
+| 4 | Local AI and search | Search documents by meaning with the internet off | |
+| 5 | File Manager Agent | Have files sorted by type and topic, approve them, undo any move | |
+| 6 | Manager Agent and chat | Ask about documents and get an answer citing file and page | |
+| 7 | Template Agent | Pick a template, check a draft's structure, export to DOCX | |
+| 8 | Research Agent | Find real papers, verify DOIs, approve or reject sources | |
+| 9 | Writing Agent | Get a cited Bab 2 draft with unsupported claims flagged | |
+| 10 | Agent Office screen | Watch the agents work live | |
+| 11 | Optional cloud AI | Add an API key, choose models, see costs, fall back to local | |
+| 12 | Testing and installer | Measure the KPIs and install it as a Windows app | |
+
+Later: Statistical Analyst Agent, Academic QC Agent, custom agents.
+
+## Rules the code must never break
+
+1. Never invent references or research data. If a source is not found, say so.
+2. Never use a source outside the project's rules without the user's approval.
+3. Never touch a folder the user did not allow.
+4. Never move or rename a file without a preview, approval and undo.
+5. Never send document content to a cloud model unless the user turned that on for
+   the project. It is off by default.
+
+## Decisions
+
+- **Local models first.** Development PC: i5-11400F, 16 GB RAM, RX 6600, so models of
+  about 4B to 8B. Ollama sits behind a swappable layer; OpenVINO may come later.
+- **Models can live on the HDD.** Code and databases stay on the SSD.
+- **Tauri comes in Part 12**, because its build tools take several GB. Until then the
+  app runs in the browser.
+- **Python 3.13, not 3.15**, because AI libraries support new versions late.
+- **`pypdf` rather than PyMuPDF**, whose AGPL licence complicates distribution.
+- **The interface is in Indonesian**, for its intended users. Code and docs are in English.
